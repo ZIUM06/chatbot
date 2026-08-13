@@ -1,0 +1,3906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHMaaS Hotel Admin</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script defer src="app-settings.js?v=20260612"></script>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --panel: rgba(255, 255, 255, 0.9);
+            --panel-strong: rgba(255, 255, 255, 0.98);
+            --panel-soft: rgba(247, 250, 252, 0.96);
+            --text: #102033;
+            --muted: #64748b;
+            --line: rgba(15, 23, 42, 0.1);
+            --primary: #2563eb;
+            --primary-strong: #1e40af;
+            --accent: #0f766e;
+            --good: #22c55e;
+            --warn: #f59e0b;
+            --bad: #ef4444;
+            --shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+            --shadow-soft: 0 14px 32px rgba(15, 23, 42, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, sans-serif;
+            color: var(--text);
+            overflow-x: auto;
+            overflow-y: auto;
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 24rem),
+                radial-gradient(circle at top right, rgba(15, 118, 110, 0.12), transparent 26rem),
+                linear-gradient(180deg, #f8fafc 0%, #eef4fb 100%);
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        button {
+            border: 0;
+            cursor: pointer;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .shell {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            min-height: 100vh;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 300px minmax(0, 1fr);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .shell::before,
+        .shell::after {
+            content: '';
+            position: fixed;
+            inset: auto;
+            width: 22rem;
+            height: 22rem;
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(10px);
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        .shell::before {
+            top: -6rem;
+            right: -4rem;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.28), transparent 68%);
+        }
+
+        .shell::after {
+            bottom: -7rem;
+            left: -6rem;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.24), transparent 68%);
+        }
+
+        .sidebar {
+            padding: 24px;
+            background: linear-gradient(180deg, #142033 0%, #1a2433 56%, #111827 100%);
+            border-right: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            height: 100vh;
+            overflow: auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand-mark {
+            width: 52px;
+            height: 52px;
+            border-radius: 18px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #d4af37, #8b5e34);
+            box-shadow: var(--shadow-soft);
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+        }
+
+        .brand-mark img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .eyebrow {
+            color: #c59d4d;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .brand h1, .hero h2, .panel h3, .range-card h3, .room-card h4 {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            margin: 0;
+        }
+
+        .brand h1 {
+            font-size: 1.1rem;
+            line-height: 1.2;
+        }
+
+        .brand p, .muted {
+            color: var(--muted);
+        }
+
+        .brand h1 {
+            color: #fffaf3;
+        }
+
+        .brand p {
+            color: rgba(255, 250, 243, 0.72);
+        }
+
+        .nav {
+            display: grid;
+            gap: 10px;
+        }
+
+        .nav a, .nav button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.06);
+            color: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+        }
+
+        .nav a:hover, .nav button:hover, .nav a.active {
+            transform: translateY(-1px);
+            border-color: rgba(197, 157, 77, 0.34);
+            background: rgba(197, 157, 77, 0.16);
+            color: #fffaf3;
+        }
+
+        .side-card {
+            padding: 16px;
+            border-radius: 22px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(245, 248, 252, 0.94));
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .mini-stats {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .mini-stat {
+            padding: 14px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid var(--line);
+        }
+
+        .mini-stat strong {
+            display: block;
+            font-size: 1.25rem;
+            margin-top: 6px;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            display: grid;
+            gap: 12px;
+        }
+
+        .primary-btn, .secondary-btn, .danger-btn {
+            min-height: 48px;
+            padding: 0 16px;
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 800;
+            transition: transform 0.18s ease, opacity 0.18s ease;
+        }
+
+        .primary-btn {
+            color: white;
+            background: linear-gradient(135deg, var(--primary-strong), var(--accent));
+            box-shadow: 0 14px 24px rgba(37, 99, 235, 0.22);
+        }
+
+        .secondary-btn {
+            color: var(--primary-strong);
+            background: rgba(37, 99, 235, 0.08);
+            border: 1px solid var(--line);
+        }
+
+        .danger-btn {
+            color: #b91c1c;
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.18);
+        }
+
+        .primary-btn:hover, .secondary-btn:hover, .danger-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .main {
+            padding: 28px;
+            display: grid;
+            gap: 20px;
+            min-width: 0;
+            height: 100vh;
+            overflow: auto;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 18px;
+            padding: 24px 26px;
+            border-radius: 20px;
+            background:
+                linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(30, 64, 175, 0.94)),
+                linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(15, 118, 110, 0.16));
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            color: #fffaf3;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            inset: auto -4rem -5rem auto;
+            width: 14rem;
+            height: 14rem;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.2), transparent 68%);
+            pointer-events: none;
+        }
+
+        .hero h2 {
+            font-size: clamp(1.4rem, 2vw, 2.2rem);
+            margin: 2px 0 10px;
+        }
+
+        .hero p {
+            margin: 0;
+            color: rgba(255, 250, 243, 0.82);
+            max-width: 64ch;
+        }
+
+        .hero-tools {
+            display: grid;
+            grid-template-columns: minmax(320px, 520px) minmax(0, 1fr);
+            align-items: start;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .search {
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .search-btn {
+            min-height: 50px;
+            padding-inline: 18px;
+            border-radius: 16px;
+            box-shadow: 0 12px 20px rgba(37, 99, 235, 0.2);
+            white-space: nowrap;
+        }
+
+        .search input, .control-field select {
+            width: 100%;
+            color: var(--text);
+            background: transparent;
+            border: 0;
+            outline: none;
+            min-height: 48px;
+        }
+
+        .search input::placeholder {
+            color: #86a0bf;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-end;
+            min-width: 0;
+        }
+
+        .toolbar button {
+            min-height: 44px;
+            padding: 12px 15px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.86);
+            color: var(--text);
+            border: 1px solid var(--line);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .toolbar button.active {
+            background: rgba(139, 94, 52, 0.14);
+            border-color: rgba(197, 157, 77, 0.36);
+        }
+
+        .stats-grid {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .stat-card {
+            padding: 18px;
+            border-radius: 16px;
+            background: var(--panel-strong);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .stat-card span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .stat-card strong {
+            display: block;
+            margin-top: 10px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.9rem;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.9fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .stack {
+            display: grid;
+            gap: 20px;
+        }
+
+        .panel, .range-card {
+            border-radius: 18px;
+            background: var(--panel-strong);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .panel {
+            padding: 20px;
+            position: sticky;
+            top: 24px;
+        }
+
+        .shortcut-panel {
+            display: grid;
+            gap: 14px;
+        }
+
+        .action-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .action-card {
+            width: 100%;
+            min-height: 78px;
+            padding: 14px;
+            border-radius: 16px;
+            background: var(--panel-soft);
+            border: 1px solid var(--line);
+            color: inherit;
+            text-align: left;
+            display: grid;
+            grid-template-columns: 42px minmax(0, 1fr);
+            gap: 12px;
+            align-items: center;
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .action-card:hover {
+            transform: translateY(-1px);
+            border-color: rgba(37, 99, 235, 0.2);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .action-card i {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            color: var(--primary-strong);
+            background: rgba(37, 99, 235, 0.1);
+        }
+
+        .action-card strong,
+        .action-card span {
+            display: block;
+        }
+
+        .action-card span {
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 0.86rem;
+            line-height: 1.35;
+        }
+
+        .panel-head, .range-head, .room-head, .details-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .panel-head h3 {
+            font-size: 1.15rem;
+        }
+
+        .selected-card {
+            margin-top: 16px;
+            padding: 18px;
+            border-radius: 16px;
+            background: var(--panel-soft);
+            border: 1px solid var(--line);
+            display: grid;
+            gap: 12px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 800;
+        }
+
+        .pill.good { background: rgba(34, 197, 94, 0.12); color: #15803d; }
+        .pill.warn { background: rgba(245, 158, 11, 0.12); color: #b45309; }
+        .pill.bad { background: rgba(239, 68, 68, 0.12); color: #b91c1c; }
+        .pill.info { background: rgba(37, 99, 235, 0.12); color: #1d4ed8; }
+        .pill.success { background: rgba(34, 197, 94, 0.12); color: #15803d; }
+        .pill.danger { background: rgba(239, 68, 68, 0.12); color: #b91c1c; }
+
+        .details-grid {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .detail {
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid var(--line);
+        }
+
+        .detail span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+        }
+
+        .detail strong {
+            display: block;
+            font-size: 0.95rem;
+            word-break: break-word;
+        }
+
+        .control-group {
+            display: grid;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .control-field {
+            padding: 0 14px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid var(--line);
+        }
+
+        .control-field label {
+            display: block;
+            color: var(--muted);
+            font-size: 0.78rem;
+            margin-top: 10px;
+        }
+
+        .control-field select {
+            appearance: none;
+        }
+
+        .control-field textarea {
+            width: 100%;
+            color: var(--text);
+            background: transparent;
+            border: 0;
+            outline: none;
+            min-height: 92px;
+            resize: vertical;
+            padding: 0 0 14px;
+            font: inherit;
+        }
+
+        .control-actions {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin-top: 14px;
+        }
+
+        .duty-section {
+            display: grid;
+            gap: 18px;
+        }
+
+        .duty-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(300px, 0.85fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .duty-panel, .duty-editor {
+            padding: 18px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid var(--line);
+        }
+
+        .staff-duty-pool {
+            display: grid;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .staff-duty-card {
+            width: 100%;
+            text-align: left;
+            display: grid;
+            gap: 8px;
+            padding: 12px;
+            border-radius: 16px;
+            background: rgba(37, 99, 235, 0.06);
+            border: 1px dashed rgba(37, 99, 235, 0.26);
+            color: inherit;
+            cursor: grab;
+        }
+
+        .staff-duty-card:active {
+            cursor: grabbing;
+        }
+
+        .staff-duty-card strong {
+            display: block;
+            font-size: 0.95rem;
+        }
+
+        .staff-duty-card span {
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .duty-grid {
+            margin-top: 16px;
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        }
+
+        .duty-card {
+            padding: 14px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid var(--line);
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .duty-card:hover {
+            transform: translateY(-1px);
+            border-color: rgba(37, 99, 235, 0.18);
+        }
+
+        .duty-card.active {
+            border-color: rgba(37, 99, 235, 0.34);
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.14);
+        }
+
+        .duty-card.today {
+            background: linear-gradient(180deg, rgba(37, 99, 235, 0.08), rgba(255, 255, 255, 0.96));
+        }
+
+        .duty-card.drop-target {
+            border-color: rgba(22, 163, 74, 0.52);
+            box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.16);
+        }
+
+        .duty-card h4 {
+            margin: 0;
+            font-size: 0.98rem;
+        }
+
+        .duty-card p {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .duty-card .duty-name {
+            display: block;
+            margin-top: 10px;
+            font-weight: 800;
+        }
+
+        .duty-card .duty-role {
+            display: inline-flex;
+            margin-top: 10px;
+        }
+
+        .duty-contact {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .duty-contact a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 38px;
+            padding: 0 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            background: rgba(37, 99, 235, 0.08);
+            color: var(--primary-strong);
+            border: 1px solid rgba(37, 99, 235, 0.14);
+        }
+
+        .duty-contact a.is-disabled {
+            pointer-events: none;
+            opacity: 0.52;
+        }
+
+        .today-duty-card {
+            padding: 18px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(6, 182, 212, 0.06));
+            border: 1px solid rgba(37, 99, 235, 0.16);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .today-duty-card strong {
+            display: block;
+            margin-top: 10px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.2rem;
+        }
+
+        .today-duty-card .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .range-card {
+            padding: 20px;
+        }
+
+        .range-card + .range-card {
+            margin-top: 20px;
+        }
+
+        .duty-status-line {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .rooms-grid {
+            margin-top: 16px;
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+
+        .room-card {
+            padding: 16px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid var(--line);
+        }
+
+        .room-card.focus {
+            border-color: rgba(37, 99, 235, 0.34);
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.14);
+        }
+
+        .room-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .bed-grid {
+            margin-top: 14px;
+            display: grid;
+            gap: 10px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .bed-slot {
+            min-height: 74px;
+            padding: 10px;
+            border-radius: 18px;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid var(--line);
+            color: var(--text);
+            display: grid;
+            align-content: start;
+            gap: 4px;
+            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+        }
+
+        .bed-slot:hover {
+            transform: translateY(-1px);
+        }
+
+        .bed-slot.empty {
+            opacity: 0.55;
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .bed-slot.occupied {
+            background: rgba(37, 99, 235, 0.08);
+            border-color: rgba(37, 99, 235, 0.18);
+        }
+
+        .bed-slot.active {
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22);
+        }
+
+        .bed-slot strong {
+            font-size: 0.88rem;
+            line-height: 1.25;
+            word-break: break-word;
+        }
+
+        .bed-slot small {
+            color: var(--muted);
+            font-size: 0.76rem;
+        }
+
+        .room-list-note {
+            margin-top: 14px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .reports-layout {
+            display: grid;
+            grid-template-columns: minmax(260px, 0.78fr) minmax(0, 1.45fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .reports-sidebar,
+        .reports-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .report-card {
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background: var(--panel-soft);
+            display: grid;
+            gap: 12px;
+        }
+
+        .report-top,
+        .report-meta,
+        .reports-summary {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .report-title {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .report-desc {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            min-height: 38px;
+            padding: 0 12px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.86);
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .filter-btn.active {
+            background: rgba(37, 99, 235, 0.12);
+            border-color: rgba(37, 99, 235, 0.26);
+            color: var(--primary-strong);
+        }
+
+        .mini-btn {
+            min-height: 36px;
+            padding: 0 12px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 800;
+            border: 1px solid transparent;
+            background: rgba(255, 255, 255, 0.96);
+        }
+
+        .mini-btn.primary {
+            color: var(--primary-strong);
+            border-color: rgba(37, 99, 235, 0.16);
+            background: rgba(37, 99, 235, 0.08);
+        }
+
+        .mini-btn.warn {
+            color: #b45309;
+            border-color: rgba(245, 158, 11, 0.18);
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .mini-btn.good {
+            color: #15803d;
+            border-color: rgba(34, 197, 94, 0.18);
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        .report-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .empty-state {
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px dashed rgba(148, 163, 184, 0.35);
+            color: var(--muted);
+            background: rgba(255, 255, 255, 0.56);
+        }
+
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        .modal-shell {
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            padding: 24px;
+            background: rgba(15, 23, 42, 0.46);
+            display: grid;
+            place-items: center;
+            overflow: auto;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-shell[hidden] {
+            display: none;
+        }
+
+        .modal-dialog {
+            width: min(100%, 760px);
+            max-height: calc(100vh - 48px);
+            overflow: auto;
+            padding: 22px;
+            border-radius: 18px;
+            background: var(--panel-strong);
+            border: 1px solid rgba(255, 255, 255, 0.52);
+            box-shadow: var(--shadow);
+        }
+
+        .modal-dialog.wide {
+            width: min(100%, 960px);
+        }
+
+        .modal-close {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            color: var(--text);
+            background: rgba(15, 23, 42, 0.06);
+            border: 1px solid var(--line);
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%) translateY(18px) scale(0.98);
+            opacity: 0;
+            z-index: 4000;
+            padding: 14px 16px 14px 54px;
+            border-radius: 18px;
+            background: rgba(15, 23, 42, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 48px rgba(15, 23, 42, 0.24);
+            color: #ffffff;
+            transition: opacity 0.24s ease, transform 0.24s ease, box-shadow 0.24s ease;
+            max-width: min(92vw, 560px);
+            overflow: hidden;
+            backdrop-filter: blur(18px);
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .toast::before {
+            content: '';
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 4px;
+            background: rgba(148, 163, 184, 0.92);
+        }
+
+        .toast::after {
+            content: '\f05a';
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            color: #cbd5e1;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0) scale(1);
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, rgba(15, 118, 110, 0.96), rgba(34, 197, 94, 0.96));
+        }
+
+        .toast.success::before {
+            background: rgba(187, 247, 208, 0.96);
+        }
+
+        .toast.success::after {
+            content: '\f058';
+            color: #dcfce7;
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, rgba(153, 27, 27, 0.96), rgba(239, 68, 68, 0.96));
+        }
+
+        .toast.error::before {
+            background: rgba(254, 202, 202, 0.96);
+        }
+
+        .toast.error::after {
+            content: '\f071';
+            color: #fee2e2;
+        }
+
+        .toast.info {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(51, 65, 85, 0.96));
+        }
+
+        .toast.info::before {
+            background: rgba(125, 211, 252, 0.96);
+        }
+
+        .toast.info::after {
+            content: '\f05a';
+            color: #e0f2fe;
+        }
+
+        .loading {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 24px;
+        }
+
+        .spinner {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            border: 5px solid rgba(148, 163, 184, 0.18);
+            border-top-color: var(--accent);
+            margin: 0 auto 18px;
+            animation: spin 0.85s linear infinite;
+        }
+
+        .loading-card {
+            width: min(100%, 360px);
+            padding: 28px 24px;
+            border-radius: 26px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .loading-line {
+            height: 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .loading-line.sm { height: 12px; }
+        .loading-line.md { height: 18px; }
+
+        .loading-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loading-shimmer::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            transform: translateX(-100%);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+            animation: shimmer 1.2s infinite;
+        }
+
+        .duty-skeleton {
+            min-height: 176px;
+            border-radius: 20px;
+            border: 1px dashed rgba(148, 163, 184, 0.35);
+            background: rgba(255, 255, 255, 0.54);
+            padding: 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes shimmer {
+            100% { transform: translateX(100%); }
+        }
+
+        @media (max-width: 1180px) {
+            .shell {
+                grid-template-columns: 1fr;
+                height: auto;
+                overflow: visible;
+            }
+
+            .sidebar {
+                position: relative;
+                height: auto;
+                border-right: 0;
+                border-bottom: 1px solid var(--line);
+            }
+
+            .main {
+                height: auto;
+                overflow: visible;
+            }
+
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .loading-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .loading-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .panel {
+                position: relative;
+                top: auto;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .main {
+                padding: 16px;
+            }
+
+            .hero, .stats-grid {
+                grid-template-columns: 1fr;
+                display: grid;
+            }
+
+            .loading-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .loading-rooms,
+            .loading-bed-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-tools, .control-actions {
+                grid-template-columns: 1fr;
+                display: grid;
+            }
+
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                justify-content: stretch;
+            }
+
+            .toolbar button {
+                width: 100%;
+            }
+
+            .duty-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .reports-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .details-grid, .bed-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search {
+                min-width: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="appShell" class="shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">
+                    <img src="assets/tvet-mara-logo-transparent.png" alt="TVET MARA">
+                </div>
+                <div>
+                    <div class="eyebrow">Hotel Admin</div>
+                    <h1>Front Desk Control</h1>
+                    <p id="staffLabel">Managing room assignments, staff approvals, and transfers.</p>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <a class="active" href="#overview"><i class="fa-solid fa-chart-column"></i> Overview</a>
+                <a href="#reports"><i class="fa-solid fa-bullhorn"></i> Reports</a>
+                <a href="#marketplace"><i class="fa-solid fa-store"></i> Marketplace</a>
+                <a href="#duty"><i class="fa-solid fa-calendar-days"></i> Duty Roster</a>
+                <a href="#rooms"><i class="fa-solid fa-door-open"></i> Rooms</a>
+                <button id="openStaffAccessNav" type="button"><i class="fa-solid fa-user-check"></i> Staff Access</button>
+            </nav>
+
+            <div class="side-card">
+                <div class="muted" style="font-size:0.82rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Quick Stats</div>
+                <div class="mini-stats" style="margin-top:12px;">
+                    <div class="mini-stat">
+                        <span class="muted">Booked</span>
+                        <strong id="miniBooked">0</strong>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="muted">Vacant</span>
+                        <strong id="miniVacant">0</strong>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="muted">Rooms</span>
+                        <strong id="miniRooms">0</strong>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="muted">Ranges</span>
+                        <strong id="miniRanges">4</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <a class="secondary-btn" href="student.html"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open Student Portal</a>
+                <button id="refreshBtn" class="secondary-btn" type="button"><i class="fa-solid fa-rotate"></i> Refresh View</button>
+                <button id="logoutBtn" class="danger-btn" type="button"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+            </div>
+        </aside>
+
+        <main class="main">
+            <section class="hero" id="overview">
+                <div>
+                    <div class="eyebrow">TVET MARA Besut</div>
+                    <h2>Manage every room, bed, and student transfer from one place.</h2>
+                    <p>
+                        Click any occupied bed to inspect the student, move them to another available bed, or remove the assignment
+                        so the bed becomes open again.
+                    </p>
+                </div>
+                <div class="hero-tools">
+                    <form class="search-form" id="searchForm">
+                        <label class="search">
+                            <i class="fa-solid fa-magnifying-glass" style="color:#7dd3fc;"></i>
+                            <input id="searchInput" type="search" placeholder="Search room, person, matrix no, or function">
+                        </label>
+                        <button id="searchBtn" class="primary-btn search-btn" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+                    </form>
+                    <div class="toolbar" id="rangeToolbar">
+                        <button type="button" class="active" data-range="all">All</button>
+                        <button type="button" data-range="A101-A111">Block A1</button>
+                        <button type="button" data-range="A201-A211">Block A2</button>
+                        <button type="button" data-range="B101-B111">Block B1</button>
+                        <button type="button" data-range="B201-B211">Block B2</button>
+                        <button type="button" data-range="C101-C111">Block C</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="stats-grid">
+                <article class="stat-card">
+                    <span>Assigned Students</span>
+                    <strong id="statAssigned">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span>Occupied Beds</span>
+                    <strong id="statOccupied">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span>Available Beds</span>
+                    <strong id="statAvailable">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span>Rooms in View</span>
+                    <strong id="statRooms">0</strong>
+                </article>
+            </section>
+
+            <section class="range-card" id="reports">
+                <div class="range-head">
+                    <div>
+                        <div class="eyebrow">Student Reports</div>
+                        <h3>Review hostel complaints without leaving the admin dashboard.</h3>
+                    </div>
+                    <span class="pill info" id="reportDataStatus"><i class="fa-solid fa-bullhorn"></i> Live reports</span>
+                </div>
+                <p class="room-list-note">This inbox mirrors the complaints students submit from the student portal. Filter by status or priority and update the record directly here.</p>
+
+                <div class="reports-layout">
+                    <div class="reports-sidebar">
+                        <div class="selected-card" style="margin-top:0;">
+                            <div class="panel-head" style="margin:0 0 10px;">
+                                <div>
+                                    <div class="eyebrow">Report Summary</div>
+                                    <h3 style="margin-top:4px;">Complaint status</h3>
+                                </div>
+                            </div>
+                            <div class="reports-summary">
+                                <span class="muted">Total reports</span>
+                                <strong id="adminReportCount">0</strong>
+                            </div>
+                            <div class="reports-summary">
+                                <span class="muted">New</span>
+                                <strong id="adminReportNew">0</strong>
+                            </div>
+                            <div class="reports-summary">
+                                <span class="muted">In progress</span>
+                                <strong id="adminReportProgress">0</strong>
+                            </div>
+                            <div class="reports-summary">
+                                <span class="muted">Resolved</span>
+                                <strong id="adminReportResolved">0</strong>
+                            </div>
+                            <div class="reports-summary">
+                                <span class="muted">High priority</span>
+                                <strong id="adminReportHigh">0</strong>
+                            </div>
+                        </div>
+
+                        <div class="selected-card" style="margin-top:0;">
+                            <div class="panel-head" style="margin:0 0 10px;">
+                                <div>
+                                    <div class="eyebrow">Filters</div>
+                                    <h3 style="margin-top:4px;">Refine report list</h3>
+                                </div>
+                            </div>
+                            <div class="filter-row" id="adminStatusFilters">
+                                <button class="filter-btn active" type="button" data-status="all">All</button>
+                                <button class="filter-btn" type="button" data-status="New">New</button>
+                                <button class="filter-btn" type="button" data-status="In Progress">In Progress</button>
+                                <button class="filter-btn" type="button" data-status="Resolved">Resolved</button>
+                            </div>
+                            <div class="filter-row" id="adminPriorityFilters">
+                                <button class="filter-btn active" type="button" data-priority="all">All Priority</button>
+                                <button class="filter-btn" type="button" data-priority="High">High</button>
+                                <button class="filter-btn" type="button" data-priority="Medium">Medium</button>
+                                <button class="filter-btn" type="button" data-priority="Low">Low</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="reports-list" id="adminReportsList">
+                        <div class="empty-state">Loading student report inbox...</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="range-card" id="marketplace">
+                <div class="range-head">
+                    <div>
+                        <div class="eyebrow">Marketplace Monitor</div>
+                        <h3>See what students are selling in the hostel marketplace.</h3>
+                    </div>
+                    <span class="pill info" id="marketplaceDataStatus"><i class="fa-solid fa-store"></i> Loading listings</span>
+                </div>
+                <p class="room-list-note">Listings go live immediately for students. Admin can still monitor or hide posts when needed.</p>
+
+                <div class="reports-layout">
+                    <div class="reports-sidebar">
+                        <div class="selected-card" style="margin-top:0;">
+                            <div class="panel-head" style="margin:0 0 10px;">
+                                <div>
+                                    <div class="eyebrow">Listing Summary</div>
+                                    <h3 style="margin-top:4px;">Marketplace activity</h3>
+                                </div>
+                            </div>
+                            <div class="reports-summary">
+                                <span class="muted">Total listings</span>
+                                <strong id="adminMarketplaceCount">0</strong>
+                            </div>
+                            <div class="reports-summary">
+                                <span class="muted">Live</span>
+                                <strong id="adminMarketplaceActive">0</strong>
+                            </div>
+                            <div class="reports-summary">
+                                <span class="muted">Hidden</span>
+                                <strong id="adminMarketplaceHidden">0</strong>
+                            </div>
+                            <div class="reports-summary">
+                                <span class="muted">Media posts</span>
+                                <strong id="adminMarketplaceMedia">0</strong>
+                            </div>
+                        </div>
+
+                        <div class="selected-card" style="margin-top:0;">
+                            <div class="panel-head" style="margin:0 0 10px;">
+                                <div>
+                                    <div class="eyebrow">Filter</div>
+                                    <h3 style="margin-top:4px;">Listing status</h3>
+                                </div>
+                            </div>
+                            <div class="filter-row" id="adminMarketplaceFilters">
+                                <button class="filter-btn active" type="button" data-market-status="all">All</button>
+                                <button class="filter-btn" type="button" data-market-status="Active">Live</button>
+                                <button class="filter-btn" type="button" data-market-status="Hidden">Hidden</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="reports-list" id="adminMarketplaceList">
+                        <div class="empty-state">Loading marketplace monitor...</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="range-card duty-section" id="duty">
+                <div class="range-head">
+                    <div>
+                        <div class="eyebrow">Hostel Duty Roster</div>
+                        <h3>Show the staff or warden responsible for each day.</h3>
+                    </div>
+                    <span class="pill info" id="dutyStatus"><i class="fa-solid fa-calendar-check"></i> Ready</span>
+                </div>
+                <p class="room-list-note">Keep this timetable updated so students can quickly contact the right staff member on duty.</p>
+
+                <div class="duty-layout">
+                    <div class="duty-panel">
+                        <div class="panel-head">
+                            <div>
+                                <div class="eyebrow">Today on Duty</div>
+                                <h3 id="todayDutyTitle">No duty assigned yet</h3>
+                            </div>
+                            <span class="pill warn" id="todayDutyBadge">Waiting</span>
+                        </div>
+                        <div id="todayDutyCard" class="today-duty-card">
+                            <div class="muted">Loading roster...</div>
+                        </div>
+
+                        <div class="duty-grid" id="dutyGrid" style="margin-top:18px;"></div>
+                    </div>
+
+                    <div class="duty-editor">
+                        <div class="panel-head" style="margin-bottom:8px;">
+                            <div>
+                                <div class="eyebrow">Assign Staff</div>
+                                <h3>Drag staff onto a duty day.</h3>
+                            </div>
+                        </div>
+                        <div id="staffDutyPool" class="staff-duty-pool">
+                            <div class="room-list-note" style="margin:0;">Loading approved staff...</div>
+                        </div>
+                        <p class="room-list-note">Drop a staff card onto any day. The fields below stay available for phone, WhatsApp, notes, or quick edits.</p>
+
+                        <div class="control-group" style="margin-top:0;">
+                            <div class="control-field">
+                                <label for="dutyDay">Day</label>
+                                <select id="dutyDay"></select>
+                            </div>
+                            <div class="control-field">
+                                <label for="dutyName">Staff / Warden Name</label>
+                                <input id="dutyName" type="text" placeholder="Enter staff or warden name" style="width:100%;min-height:48px;background:transparent;border:0;outline:none;color:inherit;">
+                            </div>
+                            <div class="control-field">
+                                <label for="dutyRole">Role</label>
+                                <select id="dutyRole">
+                                    <option value="Warden">Warden</option>
+                                    <option value="Staff">Staff</option>
+                                    <option value="Coordinator">Coordinator</option>
+                                    <option value="Admin">Admin</option>
+                                </select>
+                            </div>
+                            <div class="control-field">
+                                <label for="dutyPhone">Phone</label>
+                                <input id="dutyPhone" type="tel" placeholder="03xxxxxxx / 01xxxxxxx" style="width:100%;min-height:48px;background:transparent;border:0;outline:none;color:inherit;">
+                            </div>
+                            <div class="control-field">
+                                <label for="dutyWhatsapp">WhatsApp No.</label>
+                                <input id="dutyWhatsapp" type="tel" placeholder="601xxxxxxxx" style="width:100%;min-height:48px;background:transparent;border:0;outline:none;color:inherit;">
+                            </div>
+                            <div class="control-field">
+                                <label for="dutyNotes">Notes</label>
+                                <textarea id="dutyNotes" placeholder="Shift time, location, or special instructions"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="control-actions">
+                            <button id="saveDutyBtn" class="primary-btn" type="button"><i class="fa-solid fa-floppy-disk"></i> Save Day</button>
+                            <button id="clearDutyBtn" class="secondary-btn" type="button"><i class="fa-solid fa-eraser"></i> Clear Day</button>
+                        </div>
+                        <p class="room-list-note" style="margin-bottom:0;">Saved duty details can be reused by the student portal or shared via a public timetable later.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content">
+                <div class="stack">
+                    <article class="range-card" id="rooms">
+                        <div class="range-head">
+                            <div>
+                                <div class="eyebrow">Room Matrix</div>
+                                <h3>Occupied beds and room assignments at a glance.</h3>
+                            </div>
+                            <span class="pill info" id="dataStatus"><i class="fa-solid fa-circle-notch"></i> Live</span>
+                        </div>
+                        <p class="room-list-note">Select an occupied bed to open student actions only when you need them.</p>
+                        <div id="roomBoard"></div>
+                    </article>
+                </div>
+
+                <aside class="panel shortcut-panel" id="actions">
+                    <div class="panel-head">
+                        <div>
+                            <div class="eyebrow">Action Center</div>
+                            <h3>Open tools only when needed.</h3>
+                        </div>
+                        <span class="pill info"><i class="fa-solid fa-bolt"></i> Quick</span>
+                    </div>
+
+                    <div class="action-grid">
+                        <button class="action-card" type="button" data-open-student-actions>
+                            <i class="fa-solid fa-user-pen"></i>
+                            <div>
+                                <strong>Student Actions</strong>
+                                <span id="studentActionHint">Select an occupied bed, then move or update that student.</span>
+                            </div>
+                        </button>
+                        <a class="action-card" href="#reports">
+                            <i class="fa-solid fa-bullhorn"></i>
+                            <div>
+                                <strong>Reports Dashboard</strong>
+                                <span>Review complaints and update report status.</span>
+                            </div>
+                        </a>
+                        <a class="action-card" href="#marketplace">
+                            <i class="fa-solid fa-store"></i>
+                            <div>
+                                <strong>Marketplace Monitor</strong>
+                                <span>See student food and item listings.</span>
+                            </div>
+                        </a>
+                        <button class="action-card" type="button" data-open-staff-access>
+                            <i class="fa-solid fa-user-shield"></i>
+                            <div>
+                                <strong>Staff Access</strong>
+                                <span><span id="pendingStaffCount">0</span> pending request(s).</span>
+                            </div>
+                        </button>
+                        <a class="action-card" href="#duty">
+                            <i class="fa-solid fa-calendar-check"></i>
+                            <div>
+                                <strong>Duty Roster</strong>
+                                <span>Drag approved staff onto daily duty slots.</span>
+                            </div>
+                        </a>
+                        <a class="action-card" href="student.html">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            <div>
+                                <strong>Student Page</strong>
+                                <span>Open the student view in one click.</span>
+                            </div>
+                        </a>
+                        <a class="action-card" href="staff.html">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            <div>
+                                <strong>Staff Page</strong>
+                                <span>Open the staff view for live checking.</span>
+                            </div>
+                        </a>
+                    </div>
+                </aside>
+            </section>
+        </main>
+    </div>
+
+    <div id="studentActionModal" class="modal-shell" hidden>
+        <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="selectedTitle">
+            <div class="panel-head">
+                <div>
+                    <div class="eyebrow">Selected Student</div>
+                    <h3 id="selectedTitle">No student selected</h3>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span class="pill warn" id="selectedBadge"><i class="fa-solid fa-circle-info"></i> Idle</span>
+                    <button class="modal-close" type="button" data-close-modal aria-label="Close student actions"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+
+            <div id="selectedEmpty" class="selected-card">
+                <p style="margin:0;">Click an occupied bed to view the student and move or remove their assignment.</p>
+            </div>
+
+            <div id="selectedDetails" class="selected-card" hidden>
+                <div class="details-grid">
+                    <div class="detail">
+                        <span>Student Name</span>
+                        <strong id="detailName">-</strong>
+                    </div>
+                    <div class="detail">
+                        <span>Matrix Number</span>
+                        <strong id="detailId">-</strong>
+                    </div>
+                    <div class="detail">
+                        <span>Current Room</span>
+                        <strong id="detailRoom">-</strong>
+                    </div>
+                    <div class="detail">
+                        <span>Current Bed</span>
+                        <strong id="detailBed">-</strong>
+                    </div>
+                    <div class="detail">
+                        <span>Range</span>
+                        <strong id="detailRange">-</strong>
+                    </div>
+                    <div class="detail">
+                        <span>Status</span>
+                        <strong id="detailStatus">-</strong>
+                    </div>
+                    <div class="detail">
+                        <span>Student Council</span>
+                        <strong id="detailCouncil">-</strong>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-field">
+                        <label for="targetRange">Move to range</label>
+                        <select id="targetRange"></select>
+                    </div>
+                    <div class="control-field">
+                        <label for="targetRoom">Move to room</label>
+                        <select id="targetRoom"></select>
+                    </div>
+                    <div class="control-field">
+                        <label for="targetBed">Move to bed</label>
+                        <select id="targetBed"></select>
+                    </div>
+                </div>
+
+                <div class="control-actions">
+                    <button id="moveBtn" class="primary-btn" type="button"><i class="fa-solid fa-right-left"></i> Move Student</button>
+                    <button id="removeBtn" class="danger-btn" type="button"><i class="fa-solid fa-trash"></i> Remove Assignment</button>
+                    <button id="deleteAccountBtn" class="danger-btn" type="button"><i class="fa-solid fa-user-slash"></i> Delete Account</button>
+                </div>
+                <div class="control-group" style="margin-top:14px;">
+                    <div class="control-field">
+                        <label style="display:flex;align-items:center;gap:10px;margin:0;min-height:48px;">
+                            <input id="councilAccess" type="checkbox">
+                            <span>Grant student council access</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="control-actions" style="margin-top:14px;">
+                    <button id="saveCouncilAccessBtn" class="secondary-btn" type="button"><i class="fa-solid fa-user-check"></i> Save Council Access</button>
+                </div>
+                <p class="room-list-note" style="margin-bottom:0;">Delete Account removes the Firestore user, student, and booking records. Firebase Authentication user deletion must be done with Admin SDK or a backend function.</p>
+            </div>
+        </section>
+    </div>
+
+    <div id="staffAccessModal" class="modal-shell" hidden>
+        <section class="modal-dialog wide" role="dialog" aria-modal="true" aria-labelledby="staffAccessTitle">
+            <div class="panel-head">
+                <div>
+                    <div class="eyebrow">Access Control</div>
+                    <h3 id="staffAccessTitle">Staff approval and access tools</h3>
+                </div>
+                <button class="modal-close" type="button" data-close-modal aria-label="Close staff access"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="selected-card" id="staff-approval">
+                <div class="panel-head" style="margin:0 0 12px;">
+                    <div>
+                        <div class="eyebrow">Access Control</div>
+                        <h3 style="margin-top:4px;">Approve staff access</h3>
+                    </div>
+                </div>
+
+                <div class="control-group" style="margin-top:0;">
+                    <div class="control-field">
+                        <label for="accessRole">Role</label>
+                        <select id="accessRole">
+                            <option value="staff">Staff</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="control-field">
+                        <label for="accessMatrixNo">Matrix / Code</label>
+                        <input id="accessMatrixNo" type="text" placeholder="W12345 or ADMIN002" style="width:100%;min-height:48px;background:transparent;border:0;outline:none;color:inherit;">
+                    </div>
+                    <div class="control-field">
+                        <label for="accessEmail">Email</label>
+                        <input id="accessEmail" type="email" placeholder="staff@email.com" style="width:100%;min-height:48px;background:transparent;border:0;outline:none;color:inherit;">
+                    </div>
+                    <div class="control-field">
+                        <label for="accessPhone">Phone No.</label>
+                        <input id="accessPhone" type="tel" placeholder="01xxxxxxxx" style="width:100%;min-height:48px;background:transparent;border:0;outline:none;color:inherit;">
+                    </div>
+                    <div class="control-field">
+                        <label for="accessWhatsapp">WhatsApp No.</label>
+                        <input id="accessWhatsapp" type="tel" placeholder="601xxxxxxxx" style="width:100%;min-height:48px;background:transparent;border:0;outline:none;color:inherit;">
+                    </div>
+                    <div class="control-field">
+                        <label style="display:flex;align-items:center;gap:10px;margin:0;min-height:48px;">
+                            <input id="accessActive" type="checkbox" checked>
+                            <span>Active access</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="control-actions" style="margin-top:14px;">
+                    <button id="saveAccessBtn" class="primary-btn" type="button"><i class="fa-solid fa-user-shield"></i> Save Access</button>
+                    <button id="revokeAccessBtn" class="danger-btn" type="button"><i class="fa-solid fa-user-xmark"></i> Revoke</button>
+                    <button id="resetPasswordBtn" class="secondary-btn" type="button"><i class="fa-solid fa-unlock-keyhole"></i> Send Reset Email</button>
+                </div>
+                <p class="room-list-note" style="margin-bottom:0;">Approve pending staff registrations here. You can also manage approval lists and send a password reset email. Direct password changes need a backend Admin SDK function.</p>
+            </div>
+
+            <div class="selected-card">
+                <div class="panel-head" style="margin:0 0 12px;">
+                    <div>
+                        <div class="eyebrow">Pending Requests</div>
+                        <h3 style="margin-top:4px;">Staff approval queue</h3>
+                    </div>
+                </div>
+                <div id="staffRequestsList" class="control-group" style="margin-top:0;"></div>
+                <p class="room-list-note" style="margin-bottom:0;">New staff registrations appear here until an admin approves their matrix number.</p>
+            </div>
+        </section>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js';
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signOut,
+            sendPasswordResetEmail,
+            connectAuthEmulator
+        } from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js';
+        import {
+            getFirestore,
+            collection,
+            doc,
+            getDoc,
+            onSnapshot,
+            orderBy,
+            query,
+            runTransaction,
+            serverTimestamp,
+            setDoc,
+            deleteDoc,
+            updateDoc,
+            connectFirestoreEmulator
+        } from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: 'AIzaSyCB52CH0zuLg5SEfBG4eh_zpkoEfIjqfkU',
+            authDomain: 'shmaas-3a0c6.firebaseapp.com',
+            projectId: 'shmaas-3a0c6',
+            messagingSenderId: '774113957832',
+            appId: '1:774113957832:web:130f1dd20182665c49d2fd'
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const USE_FIREBASE_EMULATORS = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+            && (
+                window.location.port === '5000'
+                || new URLSearchParams(window.location.search).get('emulators') === '1'
+                || localStorage.getItem('shmaas_use_emulators') === 'true'
+            );
+
+        if (USE_FIREBASE_EMULATORS) {
+            connectAuthEmulator(auth, 'http://127.0.0.1:9099');
+            connectFirestoreEmulator(db, '127.0.0.1', 8080);
+        }
+
+        const BEDS_PER_ROOM = 6;
+        const ROOM_RANGES = [
+            { id: 'A101-A111', title: 'Block A1', block: 'A', start: 101, end: 111, note: 'Rooms A101 - A111' },
+            { id: 'A201-A211', title: 'Block A2', block: 'A', start: 201, end: 211, note: 'Rooms A201 - A211' },
+            { id: 'B101-B111', title: 'Block B1', block: 'B', start: 101, end: 111, note: 'Rooms B101 - B111' },
+            { id: 'B201-B211', title: 'Block B2', block: 'B', start: 201, end: 211, note: 'Rooms B201 - B211' },
+            { id: 'C101-C111', title: 'Block C', block: 'C', start: 101, end: 111, note: 'Rooms C101 - C111' }
+        ];
+
+        const beds = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+        const appShell = document.getElementById('appShell');
+        const roomBoard = document.getElementById('roomBoard');
+        const searchForm = document.getElementById('searchForm');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const rangeToolbar = document.getElementById('rangeToolbar');
+        const studentActionModal = document.getElementById('studentActionModal');
+        const staffAccessModal = document.getElementById('staffAccessModal');
+        const selectedEmpty = document.getElementById('selectedEmpty');
+        const selectedDetails = document.getElementById('selectedDetails');
+        const selectedTitle = document.getElementById('selectedTitle');
+        const selectedBadge = document.getElementById('selectedBadge');
+        const studentActionHint = document.getElementById('studentActionHint');
+        const pendingStaffCount = document.getElementById('pendingStaffCount');
+        const dutyStatus = document.getElementById('dutyStatus');
+        const todayDutyTitle = document.getElementById('todayDutyTitle');
+        const todayDutyBadge = document.getElementById('todayDutyBadge');
+        const todayDutyCard = document.getElementById('todayDutyCard');
+        const dutyGrid = document.getElementById('dutyGrid');
+        const dutyDay = document.getElementById('dutyDay');
+        const dutyName = document.getElementById('dutyName');
+        const dutyRole = document.getElementById('dutyRole');
+        const dutyPhone = document.getElementById('dutyPhone');
+        const dutyWhatsapp = document.getElementById('dutyWhatsapp');
+        const dutyNotes = document.getElementById('dutyNotes');
+        const saveDutyBtn = document.getElementById('saveDutyBtn');
+        const clearDutyBtn = document.getElementById('clearDutyBtn');
+        const targetRange = document.getElementById('targetRange');
+        const targetRoom = document.getElementById('targetRoom');
+        const targetBed = document.getElementById('targetBed');
+        const moveBtn = document.getElementById('moveBtn');
+        const removeBtn = document.getElementById('removeBtn');
+        const deleteAccountBtn = document.getElementById('deleteAccountBtn');
+        const councilAccessCheckbox = document.getElementById('councilAccess');
+        const saveCouncilAccessBtn = document.getElementById('saveCouncilAccessBtn');
+        const accessRole = document.getElementById('accessRole');
+        const accessMatrixNo = document.getElementById('accessMatrixNo');
+        const accessEmail = document.getElementById('accessEmail');
+        const accessPhone = document.getElementById('accessPhone');
+        const accessWhatsapp = document.getElementById('accessWhatsapp');
+        const accessActive = document.getElementById('accessActive');
+        const saveAccessBtn = document.getElementById('saveAccessBtn');
+        const revokeAccessBtn = document.getElementById('revokeAccessBtn');
+        const resetPasswordBtn = document.getElementById('resetPasswordBtn');
+        const staffRequestsList = document.getElementById('staffRequestsList');
+        const dataStatus = document.getElementById('dataStatus');
+        const staffLabel = document.getElementById('staffLabel');
+        const staffDutyPool = document.getElementById('staffDutyPool');
+        const adminReportsList = document.getElementById('adminReportsList');
+        const reportDataStatus = document.getElementById('reportDataStatus');
+        const adminStatusFilters = document.getElementById('adminStatusFilters');
+        const adminPriorityFilters = document.getElementById('adminPriorityFilters');
+        const adminMarketplaceList = document.getElementById('adminMarketplaceList');
+        const marketplaceDataStatus = document.getElementById('marketplaceDataStatus');
+        const adminMarketplaceFilters = document.getElementById('adminMarketplaceFilters');
+        const openStaffAccessNav = document.getElementById('openStaffAccessNav');
+
+        let currentUser = null;
+        let staffProfile = null;
+        let allBookings = [];
+        let bookingsByRoom = new Map();
+        let bookingsByRoomAndBed = new Map();
+        let bookingsById = new Map();
+        let bookingSearchIndex = new Map();
+        let roomCounts = new Map();
+        let rangeCounts = new Map();
+        let activeRangeFilter = 'all';
+        let selectedBookingId = '';
+        let hasLoadedBookings = false;
+        let renderQueued = false;
+        let availabilitySyncTimer = null;
+        let staffAccessRequests = [];
+        let approvedStaffRecords = [];
+        let staffProfileRecords = [];
+        let staffDirectory = [];
+        let studentReports = [];
+        let marketplaceListings = [];
+        const reportFilters = {
+            status: 'all',
+            priority: 'all'
+        };
+        const marketplaceFilters = {
+            status: 'all'
+        };
+        const DUTY_DAYS = [
+            { key: 'monday', label: 'Monday' },
+            { key: 'tuesday', label: 'Tuesday' },
+            { key: 'wednesday', label: 'Wednesday' },
+            { key: 'thursday', label: 'Thursday' },
+            { key: 'friday', label: 'Friday' },
+            { key: 'saturday', label: 'Saturday' },
+            { key: 'sunday', label: 'Sunday' }
+        ];
+        let hostelDutyRoster = createEmptyDutyRoster();
+        let selectedDutyDay = getTodayDutyKey();
+        let dutyRosterLoaded = false;
+        const DUTY_DOC_REF = doc(db, 'hostelDutyRoster', 'weekly');
+
+        const ROOM_TO_RANGE = new Map();
+        const RANGE_ROOM_CACHE = new Map();
+        for (const range of ROOM_RANGES) {
+            const rooms = rangeRooms(range);
+            RANGE_ROOM_CACHE.set(range.id, rooms);
+            for (const room of rooms) {
+                ROOM_TO_RANGE.set(room, range.id);
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function toast(message, type = 'success') {
+            const el = document.getElementById('toast');
+            el.textContent = message;
+            el.className = `toast show ${type}`;
+            window.clearTimeout(toast._timer);
+            toast._timer = window.setTimeout(() => el.className = 'toast', 2600);
+        }
+
+        function updateModalLock() {
+            const hasOpenModal = [studentActionModal, staffAccessModal].some(modal => modal && !modal.hidden);
+            document.body.classList.toggle('modal-open', hasOpenModal);
+        }
+
+        function openModal(modal) {
+            if (!modal) return;
+            modal.hidden = false;
+            updateModalLock();
+        }
+
+        function closeModal(modal) {
+            if (!modal) return;
+            modal.hidden = true;
+            updateModalLock();
+        }
+
+        function closeAllModals() {
+            [studentActionModal, staffAccessModal].forEach(closeModal);
+        }
+
+        function openStudentActions() {
+            if (!selectedBooking()) {
+                toast('Select an occupied bed first.', 'info');
+                document.getElementById('rooms')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return;
+            }
+
+            openModal(studentActionModal);
+        }
+
+        function openStaffAccess() {
+            openModal(staffAccessModal);
+        }
+
+        function scrollToAdminSection(sectionId) {
+            closeAllModals();
+            document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function setActiveRange(rangeId) {
+            activeRangeFilter = rangeId || 'all';
+            rangeToolbar.querySelectorAll('button[data-range]').forEach(button => {
+                button.classList.toggle('active', button.dataset.range === activeRangeFilter);
+            });
+            scheduleRender();
+        }
+
+        function keywordHasAny(keyword, terms) {
+            return terms.some(term => keyword.includes(term));
+        }
+
+        function findSearchRange(keyword) {
+            const directRoomRange = findRangeForRoom(keyword);
+            if (directRoomRange) return directRoomRange;
+
+            return ROOM_RANGES.find(range => {
+                return [
+                    range.id,
+                    range.title,
+                    range.note,
+                    range.block === 'C' ? 'block c' : ''
+                ].some(value => String(value || '').toLowerCase().includes(keyword));
+            }) || null;
+        }
+
+        function findRoomMatches(keyword) {
+            return ROOM_RANGES.flatMap(range => RANGE_ROOM_CACHE.get(range.id) || [])
+                .filter(room => room.toLowerCase().includes(keyword));
+        }
+
+        function exactBookingMatch(booking, keyword) {
+            return [
+                booking.studentName,
+                booking.studentId,
+                booking.matrixNumber,
+                booking.matrixNo,
+                booking.room,
+                booking.bedNumber
+            ].some(value => String(value || '').trim().toLowerCase() === keyword);
+        }
+
+        function handleAdminSearch(event) {
+            event?.preventDefault();
+            const keyword = String(searchInput.value || '').trim().toLowerCase();
+
+            if (!keyword) {
+                toast('Type a room, student name, matrix number, or function first.', 'info');
+                searchInput.focus();
+                return;
+            }
+
+            if (keywordHasAny(keyword, ['report', 'reports', 'complaint', 'complaints', 'issue', 'maintenance'])) {
+                scrollToAdminSection('reports');
+                toast('Opened the reports dashboard.', 'info');
+                return;
+            }
+
+            if (keywordHasAny(keyword, ['market', 'marketplace', 'sell', 'food', 'item', 'listing', 'listings'])) {
+                scrollToAdminSection('marketplace');
+                toast('Opened marketplace monitor.', 'info');
+                return;
+            }
+
+            if (keywordHasAny(keyword, ['duty', 'roster', 'warden', 'on duty', 'schedule'])) {
+                scrollToAdminSection('duty');
+                toast('Opened the duty roster.', 'info');
+                return;
+            }
+
+            if (keywordHasAny(keyword, ['staff access', 'approve', 'approval', 'pending request', 'staff request', 'access control'])) {
+                openStaffAccess();
+                toast('Opened staff access tools.', 'info');
+                return;
+            }
+
+            if (keywordHasAny(keyword, ['student page', 'student portal'])) {
+                window.location.href = 'student.html';
+                return;
+            }
+
+            if (keywordHasAny(keyword, ['staff page', 'staff portal'])) {
+                window.location.href = 'staff.html';
+                return;
+            }
+
+            if (keywordHasAny(keyword, ['move student', 'remove student', 'delete student', 'student action', 'student actions', 'council'])) {
+                openStudentActions();
+                return;
+            }
+
+            const matchingRange = findSearchRange(keyword);
+            if (matchingRange) {
+                setActiveRange(matchingRange.id);
+            } else {
+                setActiveRange('all');
+            }
+
+            const matchingBookings = allBookings.filter(booking => bookingMatchesSearch(booking, keyword));
+            const matchingRooms = findRoomMatches(keyword);
+            scrollToAdminSection('rooms');
+
+            if (matchingBookings.length === 1 || matchingBookings.some(booking => exactBookingMatch(booking, keyword))) {
+                const booking = matchingBookings.find(item => exactBookingMatch(item, keyword)) || matchingBookings[0];
+                selectBookingById(booking.id);
+                toast(`Found ${booking.studentName || 'student'} in Room ${booking.room || '-'}.`, 'success');
+                return;
+            }
+
+            if (matchingBookings.length > 1) {
+                toast(`Found ${matchingBookings.length} matching students. Filtered the room board.`, 'info');
+                return;
+            }
+
+            if (matchingRooms.length) {
+                toast(`Found ${matchingRooms.length} matching room(s).`, 'info');
+                return;
+            }
+
+            toast('No matching room, student, or function found.', 'error');
+        }
+
+        function createEmptyDutyRoster() {
+            return Object.fromEntries(DUTY_DAYS.map(day => [day.key, {
+                name: '',
+                role: 'Warden',
+                phone: '',
+                whatsapp: '',
+                email: '',
+                notes: ''
+            }]));
+        }
+
+        function getTodayDutyKey(date = new Date()) {
+            const index = (date.getDay() + 6) % 7;
+            return DUTY_DAYS[index].key;
+        }
+
+        function normalizeDutyEntry(entry = {}) {
+            return {
+                name: String(entry.name || '').trim(),
+                role: String(entry.role || 'Warden').trim() || 'Warden',
+                phone: String(entry.phone || '').trim(),
+                whatsapp: String(entry.whatsapp || entry.whatsappNumber || entry.whatsApp || '').trim(),
+                email: String(entry.email || '').trim(),
+                notes: String(entry.notes || '').trim()
+            };
+        }
+
+        function normalizeDutyRoster(data = {}) {
+            const roster = createEmptyDutyRoster();
+            const source = data && typeof data === 'object' && data.roster && typeof data.roster === 'object'
+                ? data.roster
+                : data;
+
+            for (const day of DUTY_DAYS) {
+                roster[day.key] = normalizeDutyEntry(source?.[day.key]);
+            }
+
+            return roster;
+        }
+
+        function dutyRoleLabel(role) {
+            const cleaned = String(role || '').trim();
+            if (!cleaned) return 'Warden';
+            return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+        }
+
+        function dutyDayEntry(dayKey) {
+            return hostelDutyRoster[dayKey] || normalizeDutyEntry();
+        }
+
+        function normalizeWhatsappNumber(value) {
+            const digits = String(value || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('60')) return digits;
+            if (digits.startsWith('0')) return `60${digits.slice(1)}`;
+            return digits;
+        }
+
+        function dutyContactLinks(entry) {
+            const links = [];
+            if (entry.phone) {
+                links.push(`<a href="tel:${escapeHtml(entry.phone)}"><i class="fa-solid fa-phone"></i> Call</a>`);
+            } else {
+                links.push('<a class="is-disabled" href="javascript:void(0)"><i class="fa-solid fa-phone"></i> Call</a>');
+            }
+
+            const whatsappNumber = normalizeWhatsappNumber(entry.whatsapp || entry.phone);
+            if (whatsappNumber) {
+                links.push(`<a href="https://wa.me/${escapeHtml(whatsappNumber)}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>`);
+            } else {
+                links.push('<a class="is-disabled" href="javascript:void(0)"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>');
+            }
+
+            return links.join('');
+        }
+
+        function dutyDaySummary(entry) {
+            const name = entry.name || 'Not assigned yet';
+            const role = dutyRoleLabel(entry.role);
+            const phone = entry.phone || 'No phone listed';
+            const whatsapp = entry.whatsapp || entry.phone || 'No WhatsApp listed';
+            const notes = entry.notes || 'No notes yet';
+
+            return {
+                name,
+                role,
+                phone,
+                whatsapp,
+                notes
+            };
+        }
+
+        function syncDutyFormFromState() {
+            const entry = dutyDayEntry(selectedDutyDay);
+            dutyDay.value = selectedDutyDay;
+            dutyName.value = entry.name;
+            dutyRole.value = entry.role || 'Warden';
+            dutyPhone.value = entry.phone;
+            dutyWhatsapp.value = entry.whatsapp || entry.phone || '';
+            dutyNotes.value = entry.notes;
+        }
+
+        function normalizeStaffRecord(id, data = {}, source = 'staff') {
+            const matrixNo = String(data.matrixNo || data.matrixNumber || id || '').trim().toUpperCase();
+            const email = String(data.email || '').trim();
+            const phone = String(data.phone || data.phoneNo || data.phoneNumber || data.contactNumber || data.emergencyContactPhone || '').trim();
+            const whatsapp = String(data.whatsapp || data.whatsappNo || data.whatsappNumber || data.whatsApp || phone || '').trim();
+            const fullName = String(data.fullName || data.name || data.staffName || email || matrixNo || 'Staff').trim();
+            return {
+                key: matrixNo || email || id,
+                matrixNo,
+                fullName,
+                role: String(data.role || 'Staff').trim() || 'Staff',
+                email,
+                phone,
+                whatsapp,
+                active: data.active !== false,
+                source
+            };
+        }
+
+        function rebuildStaffDirectory() {
+            const merged = new Map();
+
+            [...approvedStaffRecords, ...staffProfileRecords].forEach(staff => {
+                if (!staff.active || !staff.key) return;
+                const existing = merged.get(staff.key) || {};
+                merged.set(staff.key, {
+                    ...existing,
+                    ...staff,
+                    fullName: staff.fullName || existing.fullName || 'Staff',
+                    phone: staff.phone || existing.phone || '',
+                    whatsapp: staff.whatsapp || existing.whatsapp || staff.phone || existing.phone || '',
+                    email: staff.email || existing.email || ''
+                });
+            });
+
+            staffDirectory = [...merged.values()].sort((a, b) => a.fullName.localeCompare(b.fullName));
+            renderStaffDutyPool();
+        }
+
+        function renderStaffDutyPool() {
+            if (!staffDutyPool) return;
+
+            if (!staffDirectory.length) {
+                staffDutyPool.innerHTML = '<div class="room-list-note" style="margin:0;">No approved staff found yet. Approve staff access first, then drag them here.</div>';
+                return;
+            }
+
+            staffDutyPool.innerHTML = staffDirectory.map(staff => `
+                <button
+                    type="button"
+                    class="staff-duty-card"
+                    draggable="true"
+                    data-staff-key="${escapeHtml(staff.key)}"
+                    title="Drag to a duty day"
+                >
+                    <strong>${escapeHtml(staff.fullName)}</strong>
+                    <span>${escapeHtml(staff.matrixNo || staff.email || 'Approved staff')}</span>
+                    <span><i class="fa-solid fa-phone"></i> ${escapeHtml(staff.phone || 'No phone')} &nbsp; <i class="fa-brands fa-whatsapp"></i> ${escapeHtml(staff.whatsapp || staff.phone || 'No WhatsApp')}</span>
+                </button>
+            `).join('');
+        }
+
+        async function assignStaffToDutyDay(dayKey, staffKey) {
+            const staff = staffDirectory.find(item => item.key === staffKey);
+            const day = DUTY_DAYS.find(item => item.key === dayKey);
+            if (!staff || !day) return;
+
+            const currentEntry = dutyDayEntry(dayKey);
+            const entry = normalizeDutyEntry({
+                ...currentEntry,
+                name: staff.fullName,
+                role: staff.role === 'staff' ? 'Staff' : staff.role,
+                phone: staff.phone,
+                whatsapp: staff.whatsapp || staff.phone,
+                email: staff.email
+            });
+
+            hostelDutyRoster = {
+                ...hostelDutyRoster,
+                [dayKey]: entry
+            };
+
+            try {
+                await setDoc(DUTY_DOC_REF, {
+                    roster: hostelDutyRoster,
+                    updatedAt: serverTimestamp(),
+                    updatedBy: currentUser?.uid || ''
+                }, { merge: true });
+
+                selectedDutyDay = dayKey;
+                syncDutyFormFromState();
+                renderDutyRoster();
+                toast(`${staff.fullName} assigned to ${day.label}.`);
+            } catch (error) {
+                toast(error.message || 'Unable to assign staff to duty day.', 'error');
+            }
+        }
+
+        function updateDutyDayOptions() {
+            dutyDay.innerHTML = DUTY_DAYS.map(day => `<option value="${day.key}">${day.label}</option>`).join('');
+            dutyDay.value = selectedDutyDay;
+        }
+
+        function renderDutyRoster() {
+            if (!dutyRosterLoaded) {
+                dutyStatus.innerHTML = '<i class="fa-solid fa-circle-notch"></i> Loading';
+                todayDutyCard.innerHTML = '<div class="duty-skeleton loading-shimmer"></div>';
+                dutyGrid.innerHTML = `
+                    ${DUTY_DAYS.map(day => `
+                        <article class="duty-card">
+                            <div class="loading-line md loading-shimmer" style="width:40%;"></div>
+                            <div class="loading-line sm loading-shimmer" style="width:70%; margin-top:12px;"></div>
+                            <div class="loading-line sm loading-shimmer" style="width:90%; margin-top:10px;"></div>
+                        </article>
+                    `).join('')}
+                `;
+                return;
+            }
+
+            const todayKey = getTodayDutyKey();
+            const todayEntry = dutyDayEntry(todayKey);
+            const selectedEntry = dutyDayEntry(selectedDutyDay);
+            const assignedDays = DUTY_DAYS.filter(day => {
+                const entry = dutyDayEntry(day.key);
+                return entry.name || entry.phone || entry.whatsapp || entry.email;
+            }).length;
+
+            dutyStatus.innerHTML = `<i class="fa-solid fa-calendar-check"></i> ${assignedDays}/7 days filled`;
+            todayDutyTitle.textContent = todayEntry.name ? `${todayEntry.name} is on duty today` : 'No one assigned for today yet';
+            todayDutyBadge.className = `pill ${todayEntry.name ? 'good' : 'warn'}`;
+            todayDutyBadge.innerHTML = todayEntry.name ? '<i class="fa-solid fa-circle-check"></i> Available' : '<i class="fa-solid fa-triangle-exclamation"></i> Pending';
+
+            const todaySummary = dutyDaySummary(todayEntry);
+            todayDutyCard.innerHTML = `
+                <div class="muted" style="text-transform:uppercase;letter-spacing:0.08em;font-size:0.78rem;font-weight:800;">${escapeHtml(DUTY_DAYS.find(day => day.key === todayKey)?.label || 'Today')}</div>
+                <strong>${escapeHtml(todaySummary.name)}</strong>
+                <div class="duty-status-line">
+                    <span class="pill info"><i class="fa-solid fa-user"></i> ${escapeHtml(todaySummary.role)}</span>
+                    <span class="pill"><i class="fa-solid fa-phone"></i> ${escapeHtml(todaySummary.phone)}</span>
+                    <span class="pill"><i class="fa-brands fa-whatsapp"></i> ${escapeHtml(todaySummary.whatsapp)}</span>
+                </div>
+                <div style="margin-top:14px;color:var(--muted);">${escapeHtml(todaySummary.notes)}</div>
+            `;
+
+            dutyGrid.innerHTML = DUTY_DAYS.map(day => {
+                const entry = dutyDayEntry(day.key);
+                const summary = dutyDaySummary(entry);
+                const isActive = day.key === selectedDutyDay;
+                const isToday = day.key === todayKey;
+
+                return `
+                    <button type="button" class="duty-card ${isActive ? 'active' : ''} ${isToday ? 'today' : ''}" data-duty-day="${day.key}" title="Drop staff here">
+                        <div class="panel-head" style="margin:0 0 10px;">
+                            <h4>${escapeHtml(day.label)}</h4>
+                            <span class="pill ${entry.name ? 'good' : 'warn'}">${escapeHtml(isToday ? 'Today' : 'Update')}</span>
+                        </div>
+                        <span class="duty-name">${escapeHtml(summary.name)}</span>
+                        <span class="pill duty-role info">${escapeHtml(summary.role)}</span>
+                        <p>${escapeHtml(summary.phone)}</p>
+                        <div class="duty-contact">
+                            ${dutyContactLinks(entry)}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            if (selectedEntry) {
+                dutyDay.value = selectedDutyDay;
+            }
+        }
+
+        async function saveDutyRoster() {
+            const dayKey = selectedDutyDay;
+            const currentEntry = dutyDayEntry(dayKey);
+            const entry = normalizeDutyEntry({
+                name: dutyName.value,
+                role: dutyRole.value,
+                phone: dutyPhone.value,
+                whatsapp: dutyWhatsapp.value,
+                email: currentEntry.email || '',
+                notes: dutyNotes.value
+            });
+
+            hostelDutyRoster = {
+                ...hostelDutyRoster,
+                [dayKey]: entry
+            };
+
+            try {
+                saveDutyBtn.disabled = true;
+                clearDutyBtn.disabled = true;
+
+                await setDoc(DUTY_DOC_REF, {
+                    roster: hostelDutyRoster,
+                    updatedAt: serverTimestamp(),
+                    updatedBy: currentUser?.uid || ''
+                }, { merge: true });
+
+                toast(`${dutyRoleLabel(entry.role)} duty saved for ${DUTY_DAYS.find(day => day.key === dayKey)?.label || dayKey}.`);
+                renderDutyRoster();
+            } catch (error) {
+                toast(error.message || 'Unable to save duty roster.', 'error');
+            } finally {
+                saveDutyBtn.disabled = false;
+                clearDutyBtn.disabled = false;
+            }
+        }
+
+        updateDutyDayOptions();
+        syncDutyFormFromState();
+
+        async function clearDutyDay() {
+            const dayKey = selectedDutyDay;
+            hostelDutyRoster = {
+                ...hostelDutyRoster,
+                [dayKey]: normalizeDutyEntry()
+            };
+
+            syncDutyFormFromState();
+
+            try {
+                saveDutyBtn.disabled = true;
+                clearDutyBtn.disabled = true;
+
+                await setDoc(DUTY_DOC_REF, {
+                    roster: hostelDutyRoster,
+                    updatedAt: serverTimestamp(),
+                    updatedBy: currentUser?.uid || ''
+                }, { merge: true });
+
+                toast(`Cleared ${DUTY_DAYS.find(day => day.key === dayKey)?.label || dayKey} duty slot.`);
+                renderDutyRoster();
+            } catch (error) {
+                toast(error.message || 'Unable to clear duty slot.', 'error');
+            } finally {
+                saveDutyBtn.disabled = false;
+                clearDutyBtn.disabled = false;
+            }
+        }
+
+        function normalizeBed(value) {
+            const raw = String(value || '').trim().toUpperCase();
+            if (!raw) return '';
+            if (beds.includes(raw)) return raw;
+            const numeric = Number(raw);
+            if (Number.isInteger(numeric) && numeric >= 1 && numeric <= 6) {
+                return beds[numeric - 1];
+            }
+            return raw;
+        }
+
+        function normalizeRoom(value) {
+            return String(value || '').trim().toUpperCase();
+        }
+
+        function bookingDocId(room, bedNumber) {
+            return `bed_${normalizeRoom(room)}_${normalizeBed(bedNumber)}`;
+        }
+
+        function rangeRooms(range) {
+            return Array.from({ length: range.end - range.start + 1 }, (_, index) => `${range.block}${range.start + index}`);
+        }
+
+        function findRangeForRoom(room) {
+            const cleaned = normalizeRoom(room);
+            const rangeId = ROOM_TO_RANGE.get(cleaned);
+            return rangeId ? ROOM_RANGES.find(range => range.id === rangeId) || null : null;
+        }
+
+        function roomBookingsFor(room, ignoreBookingId = '') {
+            const cleaned = normalizeRoom(room);
+            const bookings = bookingsByRoom.get(cleaned) || [];
+            if (!ignoreBookingId) return bookings;
+            return bookings.filter(booking => booking.id !== ignoreBookingId);
+        }
+
+        function freeBedsForRoom(room, ignoreBookingId = '') {
+            const roomBookings = roomBookingsFor(room, ignoreBookingId);
+            return beds.filter(bed => {
+                return !roomBookings.some(booking => normalizeBed(booking.bedNumber) === bed);
+            });
+        }
+
+        function occupiedBedsForRoom(room) {
+            return roomCounts.get(normalizeRoom(room)) || 0;
+        }
+
+        function roomAvailableBeds(room, ignoreBookingId = '') {
+            return Math.max(BEDS_PER_ROOM - roomBookingsFor(room, ignoreBookingId).length, 0);
+        }
+
+        function selectedBooking() {
+            return bookingsById.get(selectedBookingId) || null;
+        }
+
+        function bookingSearchText(booking) {
+            return [
+                booking.studentName,
+                booking.studentId,
+                booking.room,
+                booking.bedNumber,
+                booking.roomRange,
+                booking.createdBy
+            ].join(' ').toLowerCase();
+        }
+
+        function bookingMatchesSearch(booking, searchTerm) {
+            if (!searchTerm) return true;
+            return (bookingSearchIndex.get(booking.id) || '').includes(searchTerm);
+        }
+
+        function timestampToDate(value) {
+            if (!value) return null;
+            if (typeof value.toDate === 'function') return value.toDate();
+            if (value instanceof Date) return value;
+            const parsed = new Date(value);
+            return Number.isNaN(parsed.getTime()) ? null : parsed;
+        }
+
+        function formatDate(value) {
+            const date = timestampToDate(value);
+            if (!date) return 'Unknown date';
+            return date.toLocaleDateString('en-MY', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function normalizeReport(docSnap) {
+            const data = docSnap.data() || {};
+            return {
+                id: docSnap.id,
+                ticketNo: String(data.ticketNo || docSnap.id).trim(),
+                studentName: String(data.studentName || 'Student').trim(),
+                studentId: String(data.studentId || '').trim(),
+                room: String(data.room || '').trim(),
+                category: String(data.category || 'General').trim(),
+                priority: String(data.priority || 'Medium').trim() || 'Medium',
+                locationType: String(data.locationType || '').trim(),
+                contactNumber: String(data.contactNumber || '').trim(),
+                contactTime: String(data.contactTime || '').trim(),
+                description: String(data.description || '').trim(),
+                imageUrl: String(data.imageUrl || '').trim(),
+                status: String(data.status || 'New').trim() || 'New',
+                createdAt: data.createdAt || null
+            };
+        }
+
+        function normalizeMarketplaceListing(docSnap) {
+            const data = docSnap.data() || {};
+            return {
+                id: docSnap.id,
+                title: String(data.title || 'Listing').trim(),
+                category: String(data.category || 'Item').trim(),
+                price: String(data.price || '').trim(),
+                description: String(data.description || '').trim(),
+                pickup: String(data.pickup || '').trim(),
+                phone: String(data.phone || '').trim(),
+                whatsapp: String(data.whatsapp || data.phone || '').trim(),
+                imageUrl: String(data.imageUrl || '').trim(),
+                mediaUrl: String(data.mediaUrl || data.imageUrl || '').trim(),
+                mediaType: String(data.mediaType || (data.imageUrl ? 'image' : '')).trim(),
+                mediaPath: String(data.mediaPath || '').trim(),
+                sellerName: String(data.sellerName || 'Student').trim(),
+                sellerId: String(data.sellerId || '').trim(),
+                status: String(data.status || 'Active').trim(),
+                adminNote: String(data.adminNote || '').trim(),
+                createdAt: data.createdAt || null
+            };
+        }
+
+        function statusPillClass(status) {
+            const value = String(status || 'New');
+            if (value === 'Resolved') return 'good';
+            if (value === 'In Progress') return 'warn';
+            if (value === 'New') return 'bad';
+            return 'info';
+        }
+
+        function priorityPillClass(priority) {
+            const value = String(priority || 'Medium');
+            if (value === 'High') return 'bad';
+            if (value === 'Medium') return 'warn';
+            return 'info';
+        }
+
+        function marketplaceStatusClass(status) {
+            const value = String(status || 'Active');
+            if (value === 'Active') return 'good';
+            if (value === 'Hidden') return 'bad';
+            return 'warn';
+        }
+
+        function reportMatchesFilters(report) {
+            const statusMatch = reportFilters.status === 'all' || report.status === reportFilters.status;
+            const priorityMatch = reportFilters.priority === 'all' || report.priority === reportFilters.priority;
+            return statusMatch && priorityMatch;
+        }
+
+        function marketplaceMatchesFilters(item) {
+            return marketplaceFilters.status === 'all' || item.status === marketplaceFilters.status;
+        }
+
+        function updateReportSummary() {
+            const total = studentReports.length;
+            document.getElementById('adminReportCount').textContent = total;
+            document.getElementById('adminReportNew').textContent = studentReports.filter(report => report.status === 'New').length;
+            document.getElementById('adminReportProgress').textContent = studentReports.filter(report => report.status === 'In Progress').length;
+            document.getElementById('adminReportResolved').textContent = studentReports.filter(report => report.status === 'Resolved').length;
+            document.getElementById('adminReportHigh').textContent = studentReports.filter(report => report.priority === 'High').length;
+        }
+
+        function renderAdminReports() {
+            if (!adminReportsList) return;
+            updateReportSummary();
+
+            const filtered = studentReports.filter(reportMatchesFilters);
+            if (!filtered.length) {
+                adminReportsList.innerHTML = '<div class="empty-state">No student reports match the selected filters.</div>';
+                return;
+            }
+
+            adminReportsList.innerHTML = filtered.map(report => `
+                <article class="report-card">
+                    <div class="report-top">
+                        <div>
+                            <h4 class="report-title">${escapeHtml(report.studentName || 'Student')}</h4>
+                            <div class="report-meta" style="justify-content:flex-start;margin-top:8px;">
+                                <span class="pill ${statusPillClass(report.status)}">${escapeHtml(report.status)}</span>
+                                <span class="pill ${priorityPillClass(report.priority)}">${escapeHtml(report.priority)} priority</span>
+                                ${report.room ? `<span class="pill info"><i class="fa-solid fa-door-open"></i> Room ${escapeHtml(report.room)}</span>` : ''}
+                            </div>
+                        </div>
+                        <span class="pill info">${escapeHtml(report.ticketNo)}</span>
+                    </div>
+                    <p class="report-desc">${escapeHtml(report.description || 'No description provided.')}</p>
+                    <div class="report-meta" style="justify-content:flex-start;">
+                        ${report.category ? `<span class="muted"><i class="fa-solid fa-tag"></i> ${escapeHtml(report.category)}</span>` : ''}
+                        ${report.studentId ? `<span class="muted"><i class="fa-solid fa-id-card"></i> ${escapeHtml(report.studentId)}</span>` : ''}
+                        <span class="muted"><i class="fa-regular fa-clock"></i> ${escapeHtml(formatDate(report.createdAt))}</span>
+                        ${report.contactNumber ? `<span class="muted"><i class="fa-solid fa-phone"></i> ${escapeHtml(report.contactNumber)}</span>` : ''}
+                    </div>
+                    ${report.imageUrl ? `<img src="${escapeHtml(report.imageUrl)}" alt="Complaint evidence" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;border:1px solid var(--line);">` : ''}
+                    <div class="report-actions">
+                        <button class="mini-btn warn" type="button" data-admin-report-status="In Progress" data-report-id="${escapeHtml(report.id)}"><i class="fa-solid fa-spinner"></i> Mark progress</button>
+                        <button class="mini-btn good" type="button" data-admin-report-status="Resolved" data-report-id="${escapeHtml(report.id)}"><i class="fa-solid fa-circle-check"></i> Resolve</button>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function updateMarketplaceSummary() {
+            document.getElementById('adminMarketplaceCount').textContent = marketplaceListings.length;
+            document.getElementById('adminMarketplaceActive').textContent = marketplaceListings.filter(item => item.status === 'Active').length;
+            document.getElementById('adminMarketplaceHidden').textContent = marketplaceListings.filter(item => item.status === 'Hidden').length;
+            document.getElementById('adminMarketplaceMedia').textContent = marketplaceListings.filter(item => item.mediaUrl || item.imageUrl).length;
+        }
+
+        function renderMarketplaceListings() {
+            if (!adminMarketplaceList) return;
+            updateMarketplaceSummary();
+
+            const filtered = marketplaceListings.filter(marketplaceMatchesFilters);
+            if (!filtered.length) {
+                adminMarketplaceList.innerHTML = '<div class="empty-state">No marketplace listings match the selected filter.</div>';
+                return;
+            }
+
+            adminMarketplaceList.innerHTML = filtered.map(item => {
+                const media = item.mediaUrl && item.mediaType === 'video'
+                    ? `<video src="${escapeHtml(item.mediaUrl)}" controls preload="metadata" style="width:100%;max-height:260px;object-fit:cover;border-radius:14px;border:1px solid var(--line);background:#0f172a;"></video>`
+                    : (item.mediaUrl || item.imageUrl)
+                        ? `<img src="${escapeHtml(item.mediaUrl || item.imageUrl)}" alt="Marketplace item" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;border:1px solid var(--line);">`
+                        : '';
+                const actionButton = item.status === 'Hidden'
+                    ? `<button class="mini-btn good" type="button" data-marketplace-status="Active" data-marketplace-id="${escapeHtml(item.id)}"><i class="fa-solid fa-rotate-left"></i> Restore</button>`
+                    : `<button class="mini-btn warn" type="button" data-marketplace-status="Hidden" data-marketplace-id="${escapeHtml(item.id)}"><i class="fa-solid fa-eye-slash"></i> Hide</button>`;
+                return `
+                <article class="report-card">
+                    <div class="report-top">
+                        <div>
+                            <h4 class="report-title">${escapeHtml(item.title)}</h4>
+                            <div class="report-meta" style="justify-content:flex-start;margin-top:8px;">
+                                <span class="pill ${marketplaceStatusClass(item.status)}">${escapeHtml(item.status)}</span>
+                                <span class="pill info">${escapeHtml(item.category)}</span>
+                                ${item.price ? `<span class="pill warn">${escapeHtml(item.price)}</span>` : ''}
+                            </div>
+                        </div>
+                        <span class="pill info">${escapeHtml(item.sellerName)}</span>
+                    </div>
+                    <p class="report-desc">${escapeHtml(item.description || 'No description provided.')}</p>
+                    <div class="report-meta" style="justify-content:flex-start;">
+                        ${item.sellerId ? `<span class="muted"><i class="fa-solid fa-id-card"></i> ${escapeHtml(item.sellerId)}</span>` : ''}
+                        ${item.pickup ? `<span class="muted"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(item.pickup)}</span>` : ''}
+                        ${item.phone ? `<span class="muted"><i class="fa-solid fa-phone"></i> ${escapeHtml(item.phone)}</span>` : ''}
+                        <span class="muted"><i class="fa-regular fa-clock"></i> ${escapeHtml(formatDate(item.createdAt))}</span>
+                    </div>
+                    ${media}
+                    <div class="report-actions">
+                        ${actionButton}
+                    </div>
+                </article>
+            `;
+            }).join('');
+        }
+
+        function applyReportFilterButtons(container, key, value) {
+            container?.querySelectorAll('.filter-btn').forEach(button => {
+                button.classList.toggle('active', button.dataset[key] === value);
+            });
+        }
+
+        async function updateReportStatus(reportId, status) {
+            try {
+                await updateDoc(doc(db, 'complaints', reportId), {
+                    status,
+                    updatedAt: serverTimestamp()
+                });
+                toast(`Report marked as ${status}.`);
+            } catch (error) {
+                console.error(error);
+                toast(error.message || 'Unable to update report status.', 'error');
+            }
+        }
+
+        async function updateMarketplaceStatus(listingId, status) {
+            try {
+                await updateDoc(doc(db, 'marketplaceListings', listingId), {
+                    status,
+                    reviewedAt: serverTimestamp(),
+                    reviewedBy: currentUser?.email || 'admin',
+                    updatedAt: serverTimestamp()
+                });
+                toast(status === 'Hidden' ? 'Marketplace listing hidden.' : 'Marketplace listing restored.');
+            } catch (error) {
+                console.error(error);
+                toast(error.message || 'Unable to update marketplace listing.', 'error');
+            }
+        }
+
+        function getAccessCollection() {
+            return accessRole.value === 'admin' ? 'allowedAdmins' : 'allowedStaff';
+        }
+
+        function normalizeAccessMatrix() {
+            return String(accessMatrixNo.value || '').trim().toUpperCase();
+        }
+
+        function setAccessFormFromBooking(booking) {
+            if (!booking) return;
+            if (booking.matrixNumber || booking.matrixNo) {
+                accessMatrixNo.value = booking.matrixNumber || booking.matrixNo || '';
+            }
+            if (booking.email || booking.createdBy) {
+                accessEmail.value = booking.email || booking.createdBy || '';
+            }
+            if (booking.phone || booking.contactNumber || booking.emergencyContactPhone) {
+                accessPhone.value = booking.phone || booking.contactNumber || booking.emergencyContactPhone || '';
+            }
+            if (booking.whatsapp || booking.whatsappNumber || booking.whatsApp) {
+                accessWhatsapp.value = booking.whatsapp || booking.whatsappNumber || booking.whatsApp || '';
+            }
+        }
+
+        function renderStaffRequests() {
+            if (!staffRequestsList) return;
+            if (pendingStaffCount) {
+                pendingStaffCount.textContent = String(staffAccessRequests.filter(request => (request.status || 'pending') === 'pending').length);
+            }
+
+            if (!staffAccessRequests.length) {
+                staffRequestsList.innerHTML = `
+                    <div class="room-list-note" style="margin:0;">No pending staff requests right now.</div>
+                `;
+                return;
+            }
+
+            staffRequestsList.innerHTML = staffAccessRequests.map(request => `
+                <div style="border:1px solid rgba(15,23,42,0.08);border-radius:18px;padding:14px;background:rgba(255,255,255,0.9);margin-bottom:12px;">
+                    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
+                        <div>
+                            <strong style="display:block;font-size:1rem;">${escapeHtml(request.fullName || 'Staff member')}</strong>
+                            <div class="room-list-note" style="margin:4px 0 0;">${escapeHtml(request.email || '-')}</div>
+                        </div>
+                        <span class="pill ${request.status === 'approved' ? 'success' : request.status === 'rejected' ? 'danger' : 'warn'}">
+                            ${escapeHtml((request.status || 'pending').toUpperCase())}
+                        </span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;">
+                        <div class="room-list-note" style="margin:0;">Matrix: <strong>${escapeHtml(request.matrixNo || '-')}</strong></div>
+                        <div class="room-list-note" style="margin:0;">Requested: <strong>${escapeHtml(request.createdAtText || 'just now')}</strong></div>
+                    </div>
+                    <div class="control-actions" style="margin-top:12px;">
+                        <button class="primary-btn" type="button" data-approve-request="${escapeHtml(request.id)}"><i class="fa-solid fa-user-check"></i> Approve</button>
+                        <button class="danger-btn" type="button" data-reject-request="${escapeHtml(request.id)}"><i class="fa-solid fa-user-xmark"></i> Reject</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function approveStaffRequest(requestId) {
+            const request = staffAccessRequests.find(item => item.id === requestId);
+            if (!request) return;
+
+            const matrixNo = String(request.matrixNo || '').trim().toUpperCase();
+            if (!matrixNo) {
+                toast('This request is missing a matrix number.', 'error');
+                return;
+            }
+
+            try {
+                await setDoc(doc(db, 'allowedStaff', matrixNo), {
+                    fullName: request.fullName || '',
+                    email: request.email || '',
+                    matrixNo,
+                    phone: request.phone || request.phoneNo || request.phoneNumber || '',
+                    whatsapp: request.whatsapp || request.whatsappNo || request.whatsappNumber || request.phone || '',
+                    active: true,
+                    approvedAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                await setDoc(doc(db, 'staffAccessRequests', requestId), {
+                    status: 'approved',
+                    approvedAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                toast('Staff request approved.', 'success');
+            } catch (error) {
+                console.error(error);
+                toast('Failed to approve staff request.', 'error');
+            }
+        }
+
+        async function rejectStaffRequest(requestId) {
+            const request = staffAccessRequests.find(item => item.id === requestId);
+            if (!request) return;
+
+            if (!confirm(`Reject the staff request from ${request.fullName || 'this user'}?`)) {
+                return;
+            }
+
+            try {
+                await setDoc(doc(db, 'staffAccessRequests', requestId), {
+                    status: 'rejected',
+                    rejectedAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                toast('Staff request rejected.', 'info');
+            } catch (error) {
+                console.error(error);
+                toast('Failed to reject staff request.', 'error');
+            }
+        }
+
+        function rebuildBookingIndexes(bookings) {
+            bookingsByRoom = new Map();
+            bookingsByRoomAndBed = new Map();
+            bookingsById = new Map();
+            bookingSearchIndex = new Map();
+            roomCounts = new Map();
+            rangeCounts = new Map();
+
+            for (const range of ROOM_RANGES) {
+                rangeCounts.set(range.id, 0);
+                for (const room of RANGE_ROOM_CACHE.get(range.id) || []) {
+                    bookingsByRoom.set(room, []);
+                    bookingsByRoomAndBed.set(room, new Map());
+                    roomCounts.set(room, 0);
+                }
+            }
+
+            for (const booking of bookings) {
+                const room = normalizeRoom(booking.room);
+                bookingsById.set(booking.id, booking);
+                bookingSearchIndex.set(booking.id, bookingSearchText(booking));
+
+                if (bookingsByRoom.has(room)) {
+                    bookingsByRoom.get(room).push(booking);
+                    bookingsByRoomAndBed.get(room).set(normalizeBed(booking.bedNumber), booking);
+                    roomCounts.set(room, (roomCounts.get(room) || 0) + 1);
+                }
+
+                const rangeId = ROOM_TO_RANGE.get(room);
+                if (rangeId) {
+                    rangeCounts.set(rangeId, (rangeCounts.get(rangeId) || 0) + 1);
+                }
+            }
+        }
+
+        function roomSummary(range, searchTerm) {
+            const rooms = RANGE_ROOM_CACHE.get(range.id) || [];
+            const filteredRooms = rooms.filter(room => {
+                if (!searchTerm) return true;
+                const occupied = bookingsByRoom.get(room) || [];
+                return occupied.some(booking => bookingMatchesSearch(booking, searchTerm)) || room.toLowerCase().includes(searchTerm);
+            });
+            return filteredRooms;
+        }
+
+        function updateStats() {
+            const totalRooms = ROOM_RANGES.reduce((count, range) => count + (RANGE_ROOM_CACHE.get(range.id) || []).length, 0);
+            const occupiedBeds = allBookings.length;
+            const totalBeds = totalRooms * BEDS_PER_ROOM;
+            const availableBeds = Math.max(totalBeds - occupiedBeds, 0);
+
+            document.getElementById('statAssigned').textContent = String(occupiedBeds);
+            document.getElementById('statOccupied').textContent = String(occupiedBeds);
+            document.getElementById('statAvailable').textContent = String(availableBeds);
+            document.getElementById('statRooms').textContent = String(totalRooms);
+
+            document.getElementById('miniBooked').textContent = String(occupiedBeds);
+            document.getElementById('miniVacant').textContent = String(availableBeds);
+            document.getElementById('miniRooms').textContent = String(totalRooms);
+            document.getElementById('miniRanges').textContent = String(ROOM_RANGES.length);
+        }
+
+        function showDashboardSkeleton() {
+            dataStatus.innerHTML = '<i class="fa-solid fa-circle-notch"></i> Loading';
+            roomBoard.innerHTML = `
+                <div class="loading-card" aria-hidden="true" style="margin-top: 6px;">
+                    <div class="spinner" style="width:34px;height:34px;border-width:4px;margin:0 0 14px;"></div>
+                    <div class="loading-line md loading-shimmer" style="width: 180px; max-width: 100%;"></div>
+                    <div class="loading-line sm loading-shimmer" style="width: 260px; max-width: 100%; margin-top: 10px;"></div>
+                </div>
+            `;
+            if (todayDutyCard && dutyGrid) {
+                dutyStatus.innerHTML = '<i class="fa-solid fa-circle-notch"></i> Loading';
+                todayDutyTitle.textContent = 'Loading duty roster';
+                todayDutyBadge.className = 'pill warn';
+                todayDutyBadge.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> Loading';
+                todayDutyCard.innerHTML = '<div class="duty-skeleton loading-shimmer"></div>';
+                dutyGrid.innerHTML = `
+                    ${DUTY_DAYS.map(() => `
+                        <article class="duty-card duty-skeleton loading-shimmer"></article>
+                    `).join('')}
+                `;
+            }
+        }
+
+        function updateRoomSelect(booking) {
+            const rangeId = targetRange.value || booking?.roomRange || findRangeForRoom(booking?.room)?.id || ROOM_RANGES[0].id;
+            const range = ROOM_RANGES.find(item => item.id === rangeId) || ROOM_RANGES[0];
+            const rooms = (RANGE_ROOM_CACHE.get(range.id) || []).filter(room => {
+                const freeBeds = freeBedsForRoom(room, booking?.id || '');
+                return room === booking?.room || freeBeds.length > 0;
+            });
+
+            targetRange.value = range.id;
+            targetRoom.innerHTML = rooms.map(room => {
+                const label = `${room} (${roomAvailableBeds(room, booking?.id || '')} free)`;
+                return `<option value="${room}">${escapeHtml(label)}</option>`;
+            }).join('');
+
+            if (!rooms.length) {
+                targetRoom.innerHTML = '<option value="">No rooms available</option>';
+            }
+
+            const currentRoom = booking?.room || rooms[0] || '';
+            targetRoom.value = rooms.includes(currentRoom) ? currentRoom : (rooms[0] || '');
+            updateBedSelect(booking);
+        }
+
+        function updateBedSelect(booking) {
+            const room = targetRoom.value || booking?.room || '';
+            const freeBeds = freeBedsForRoom(room, booking?.id || '');
+            const currentBed = normalizeBed(booking?.bedNumber);
+            const bedsToShow = freeBeds.includes(currentBed) ? [currentBed, ...freeBeds.filter(bed => bed !== currentBed)] : freeBeds;
+
+            targetBed.innerHTML = bedsToShow.length
+                ? bedsToShow.map(bed => `<option value="${bed}">Bed ${bed}</option>`).join('')
+                : '<option value="">No beds available</option>';
+
+            if (!bedsToShow.length) {
+                targetBed.value = '';
+            } else {
+                const defaultBed = bedsToShow[0];
+                targetBed.value = freeBeds.includes(currentBed) ? (freeBeds.find(bed => bed !== currentBed) || currentBed) : defaultBed;
+            }
+        }
+
+        function renderSelectedBooking() {
+            const booking = selectedBooking();
+            if (!booking) {
+                selectedTitle.textContent = 'No student selected';
+                selectedBadge.className = 'pill warn';
+                selectedBadge.innerHTML = '<i class="fa-solid fa-circle-info"></i> Idle';
+                if (studentActionHint) studentActionHint.textContent = 'Select an occupied bed, then move or update that student.';
+                selectedEmpty.hidden = false;
+                selectedDetails.hidden = true;
+                moveBtn.disabled = true;
+                removeBtn.disabled = true;
+                deleteAccountBtn.disabled = true;
+                if (councilAccessCheckbox) councilAccessCheckbox.checked = false;
+                if (saveCouncilAccessBtn) saveCouncilAccessBtn.disabled = true;
+                return;
+            }
+
+            const roomLabel = booking.room ? `Room ${booking.room}` : '-';
+            const bedLabel = booking.bedNumber ? `Bed ${normalizeBed(booking.bedNumber)}` : '-';
+            const rangeLabel = booking.roomRange || findRangeForRoom(booking.room)?.id || '-';
+
+            selectedTitle.textContent = booking.studentName || 'Student';
+            selectedBadge.className = 'pill info';
+            selectedBadge.innerHTML = '<i class="fa-solid fa-user-gear"></i> Selected';
+            if (studentActionHint) {
+                studentActionHint.textContent = `${booking.studentName || 'Student'} selected in Room ${booking.room || '-'} Bed ${normalizeBed(booking.bedNumber) || '-'}.`;
+            }
+            selectedEmpty.hidden = true;
+            selectedDetails.hidden = false;
+
+            document.getElementById('detailName').textContent = booking.studentName || '-';
+            document.getElementById('detailId').textContent = booking.studentId || booking.matrixNumber || '-';
+            document.getElementById('detailRoom').textContent = roomLabel;
+            document.getElementById('detailBed').textContent = bedLabel;
+            document.getElementById('detailRange').textContent = rangeLabel;
+            document.getElementById('detailStatus').textContent = booking.residentStatus || booking.status || 'Active';
+            document.getElementById('detailCouncil').textContent = booking.isCouncil ? 'Yes' : 'No';
+
+            if (councilAccessCheckbox) councilAccessCheckbox.checked = booking.isCouncil === true;
+            if (saveCouncilAccessBtn) saveCouncilAccessBtn.disabled = false;
+
+            moveBtn.disabled = false;
+            removeBtn.disabled = false;
+            deleteAccountBtn.disabled = false;
+            updateRoomSelect(booking);
+        }
+
+        function renderRoomBoard() {
+            if (!hasLoadedBookings) {
+                showDashboardSkeleton();
+                return;
+            }
+
+            const searchTerm = String(searchInput.value || '').trim().toLowerCase();
+            const visibleRanges = ROOM_RANGES.filter(range => activeRangeFilter === 'all' || range.id === activeRangeFilter);
+
+            roomBoard.innerHTML = visibleRanges.map(range => {
+                const rooms = roomSummary(range, searchTerm);
+                const rangeRoomList = RANGE_ROOM_CACHE.get(range.id) || [];
+                const rangeRoomsCount = rangeRoomList.length;
+                const rangeOccupied = rangeCounts.get(range.id) || 0;
+                const rangeAvailable = Math.max((rangeRoomsCount * BEDS_PER_ROOM) - rangeOccupied, 0);
+
+                return `
+                    <section class="range-card">
+                        <div class="range-head">
+                            <div>
+                                <div class="eyebrow">${escapeHtml(range.title)}</div>
+                                <h3>${escapeHtml(range.note)}</h3>
+                            </div>
+                            <span class="pill ${rangeAvailable > 0 ? 'good' : 'bad'}">
+                                <i class="fa-solid fa-bed"></i>
+                                ${rangeAvailable} free
+                            </span>
+                        </div>
+                        <p class="muted" style="margin:12px 0 0;">
+                            ${rangeOccupied} occupied beds across ${rangeRoomsCount} rooms.
+                        </p>
+                        <div class="rooms-grid">
+                            ${rooms.map(room => {
+                                const bookings = bookingsByRoom.get(room) || [];
+                                const bookingsByBed = bookingsByRoomAndBed.get(room) || new Map();
+                                const available = roomAvailableBeds(room);
+                                const isFocused = bookings.some(booking => booking.id === selectedBookingId);
+                                return `
+                                    <article class="room-card ${isFocused ? 'focus' : ''}">
+                                        <div class="room-head">
+                                            <div>
+                                                <h4>${escapeHtml(room)}</h4>
+                                                <p class="muted" style="margin:6px 0 0;">${bookings.length} / ${BEDS_PER_ROOM} occupied</p>
+                                            </div>
+                                            <span class="pill ${available > 0 ? 'good' : 'bad'}">${available} free</span>
+                                        </div>
+                                        <div class="bed-grid">
+                                            ${beds.map(bed => {
+                                                const booking = bookingsByBed.get(bed);
+                                                const active = booking?.id === selectedBookingId;
+                                                return `
+                                                    <button
+                                                        type="button"
+                                                        class="bed-slot ${booking ? 'occupied' : 'empty'} ${active ? 'active' : ''}"
+                                                        data-booking-id="${booking ? booking.id : ''}"
+                                                        ${booking ? '' : 'disabled'}
+                                                    >
+                                                        <span class="pill ${booking ? 'info' : 'warn'}" style="width:max-content;">
+                                                            Bed ${bed}
+                                                        </span>
+                                                        <strong>${booking ? escapeHtml(booking.studentName || 'Student') : 'Vacant'}</strong>
+                                                        <small>${booking ? escapeHtml(booking.studentId || booking.matrixNumber || '-') : 'Available'}</small>
+                                                    </button>
+                                                `;
+                                            }).join('')}
+                                        </div>
+                                    </article>
+                                `;
+                            }).join('')}
+                        </div>
+                    </section>
+                `;
+            }).join('');
+
+            if (!roomBoard.innerHTML) {
+                roomBoard.innerHTML = '<p class="muted" style="margin:0;">No rooms match the current filter.</p>';
+            }
+        }
+
+        function scheduleRender() {
+            if (renderQueued) return;
+            renderQueued = true;
+            window.requestAnimationFrame(() => {
+                renderQueued = false;
+                renderAll();
+            });
+        }
+
+        function scheduleAvailabilitySync() {
+            window.clearTimeout(availabilitySyncTimer);
+            availabilitySyncTimer = window.setTimeout(() => {
+                void syncPublicAvailability();
+            }, 250);
+        }
+
+        async function syncPublicAvailability() {
+            for (const range of ROOM_RANGES) {
+                const occupiedBeds = rangeCounts.get(range.id) || 0;
+                const rooms = RANGE_ROOM_CACHE.get(range.id) || [];
+
+                try {
+                    await setDoc(doc(db, 'publicAvailability', range.id), {
+                        occupiedBeds,
+                        totalBeds: rooms.length * BEDS_PER_ROOM,
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                } catch (error) {
+                    console.warn('Unable to update public availability:', error);
+                }
+            }
+        }
+
+        function renderAll() {
+            if (!hasLoadedBookings) {
+                showDashboardSkeleton();
+                return;
+            }
+
+            updateStats();
+            renderDutyRoster();
+            renderRoomBoard();
+            renderSelectedBooking();
+        }
+
+        function selectBookingById(bookingId) {
+            selectedBookingId = bookingId;
+            scheduleRender();
+            openModal(studentActionModal);
+        }
+
+        async function refreshSelectedBooking() {
+            const booking = selectedBooking();
+            if (!booking) {
+                toast('Select a student first.', 'error');
+                return;
+            }
+
+            const room = targetRoom.value.trim();
+            const bed = normalizeBed(targetBed.value);
+            const rangeId = targetRange.value;
+
+            if (!room || !bed || !rangeId) {
+                toast('Please choose a target room and bed.', 'error');
+                return;
+            }
+
+            const newDocId = bookingDocId(room, bed);
+            const oldRef = doc(db, 'bookings', booking.id);
+            const newRef = doc(db, 'bookings', newDocId);
+            const studentRef = doc(db, 'students', booking.createdByUid || booking.uid || '');
+            const userRef = doc(db, 'users', booking.createdByUid || booking.uid || '');
+
+            if (!booking.createdByUid && !booking.uid) {
+                toast('This booking does not have a student UID, so it cannot be moved safely.', 'error');
+                return;
+            }
+
+            try {
+                moveBtn.disabled = true;
+                removeBtn.disabled = true;
+
+                await runTransaction(db, async transaction => {
+                    const currentSnap = await transaction.get(oldRef);
+                    if (!currentSnap.exists()) {
+                        throw new Error('The booking was already removed.');
+                    }
+
+                    if (newDocId !== booking.id) {
+                        const targetSnap = await transaction.get(newRef);
+                        if (targetSnap.exists()) {
+                            throw new Error('The target bed is already occupied.');
+                        }
+                    }
+
+                    const currentData = currentSnap.data();
+                    const updatedData = {
+                        ...currentData,
+                        room,
+                        roomRange: rangeId,
+                        bedNumber: bed,
+                        residentStatus: currentData.residentStatus || 'Active',
+                        updatedAt: serverTimestamp(),
+                        movedAt: serverTimestamp()
+                    };
+
+                    if (newDocId !== booking.id) {
+                        transaction.set(newRef, updatedData);
+                        transaction.delete(oldRef);
+                    } else {
+                        transaction.set(oldRef, updatedData, { merge: true });
+                    }
+
+                    const profileUpdate = {
+                        roomRange: rangeId,
+                        roomNumber: room,
+                        bedNumber: bed,
+                        residentStatus: 'Active',
+                        updatedAt: serverTimestamp()
+                    };
+
+                    transaction.set(studentRef, profileUpdate, { merge: true });
+                    transaction.set(userRef, profileUpdate, { merge: true });
+                });
+
+                const optimisticBooking = {
+                    ...booking,
+                    id: newDocId,
+                    room,
+                    roomRange: rangeId,
+                    bedNumber: bed,
+                    residentStatus: 'Active'
+                };
+
+                allBookings = newDocId === booking.id
+                    ? allBookings.map(item => item.id === booking.id ? optimisticBooking : item)
+                    : allBookings.filter(item => item.id !== booking.id).concat(optimisticBooking);
+
+                toast(`Moved ${booking.studentName || 'student'} to ${room} Bed ${bed}.`);
+                selectedBookingId = newDocId;
+                rebuildBookingIndexes(allBookings);
+                scheduleRender();
+                scheduleAvailabilitySync();
+            } catch (error) {
+                toast(error.message || 'Unable to move student.', 'error');
+            } finally {
+                moveBtn.disabled = false;
+                removeBtn.disabled = false;
+            }
+        }
+
+        async function removeSelectedBooking() {
+            const booking = selectedBooking();
+            if (!booking) {
+                toast('Select a student first.', 'error');
+                return;
+            }
+
+            if (!confirm(`Remove ${booking.studentName || 'this student'} from Room ${booking.room} Bed ${normalizeBed(booking.bedNumber)}?`)) {
+                return;
+            }
+
+            const bookingRef = doc(db, 'bookings', booking.id);
+            const studentKey = booking.createdByUid || booking.uid || '';
+            const studentRef = studentKey ? doc(db, 'students', studentKey) : null;
+            const userRef = studentKey ? doc(db, 'users', studentKey) : null;
+
+            try {
+                moveBtn.disabled = true;
+                removeBtn.disabled = true;
+
+                await runTransaction(db, async transaction => {
+                    const currentSnap = await transaction.get(bookingRef);
+                    if (!currentSnap.exists()) {
+                        throw new Error('The booking was already removed.');
+                    }
+
+                    transaction.delete(bookingRef);
+
+                    const profileUpdate = {
+                        roomRange: '',
+                        roomNumber: '',
+                        bedNumber: '',
+                        residentStatus: 'Unassigned',
+                        updatedAt: serverTimestamp()
+                    };
+
+                    if (studentRef) transaction.set(studentRef, profileUpdate, { merge: true });
+                    if (userRef) transaction.set(userRef, profileUpdate, { merge: true });
+                });
+
+                allBookings = allBookings.filter(item => item.id !== booking.id);
+
+                toast(`Removed ${booking.studentName || 'student'} from the room.`);
+                selectedBookingId = '';
+                rebuildBookingIndexes(allBookings);
+                scheduleRender();
+                scheduleAvailabilitySync();
+            } catch (error) {
+                toast(error.message || 'Unable to remove student.', 'error');
+            } finally {
+                moveBtn.disabled = false;
+                removeBtn.disabled = false;
+            }
+        }
+
+        async function deleteSelectedAccount() {
+            const booking = selectedBooking();
+            if (!booking) {
+                toast('Select a student first.', 'error');
+                return;
+            }
+
+            const studentKey = booking.createdByUid || booking.uid || '';
+            const studentLabel = booking.studentName || 'this student';
+            const confirmMessage = studentKey
+                ? `Delete ${studentLabel} and remove their Firestore records? This will delete the booking, user, and student documents.`
+                : `Delete ${studentLabel} booking record? The Auth account was already removed, so only Firestore records will be deleted.`;
+
+            if (!confirm(confirmMessage)) {
+                return;
+            }
+
+            const bookingRef = doc(db, 'bookings', booking.id);
+            const studentRef = studentKey ? doc(db, 'students', studentKey) : null;
+            const userRef = studentKey ? doc(db, 'users', studentKey) : null;
+
+            try {
+                moveBtn.disabled = true;
+                removeBtn.disabled = true;
+                deleteAccountBtn.disabled = true;
+
+                await runTransaction(db, async transaction => {
+                    const currentSnap = await transaction.get(bookingRef);
+                    if (!currentSnap.exists()) {
+                        throw new Error('The booking was already removed.');
+                    }
+
+                    transaction.delete(bookingRef);
+                    if (studentRef) transaction.delete(studentRef);
+                    if (userRef) transaction.delete(userRef);
+                });
+
+                allBookings = allBookings.filter(item => item.id !== booking.id);
+                selectedBookingId = '';
+                rebuildBookingIndexes(allBookings);
+                scheduleRender();
+                scheduleAvailabilitySync();
+                toast(`Deleted ${studentLabel} record.`);
+            } catch (error) {
+                toast(error.message || 'Unable to delete student account.', 'error');
+            } finally {
+                moveBtn.disabled = false;
+                removeBtn.disabled = false;
+                deleteAccountBtn.disabled = false;
+            }
+        }
+
+        async function saveAccessPermission() {
+            const matrixNo = normalizeAccessMatrix();
+            const email = String(accessEmail.value || '').trim();
+            const phone = String(accessPhone.value || '').trim();
+            const whatsapp = String(accessWhatsapp.value || phone || '').trim();
+
+            if (!matrixNo) {
+                toast('Enter a matrix number or access code.', 'error');
+                return;
+            }
+
+            if (!email) {
+                toast('Enter an email for password resets and traceability.', 'error');
+                return;
+            }
+
+            const collectionName = getAccessCollection();
+
+            try {
+                saveAccessBtn.disabled = true;
+                revokeAccessBtn.disabled = true;
+                resetPasswordBtn.disabled = true;
+
+                await setDoc(doc(db, collectionName, matrixNo), {
+                    matrixNo,
+                    email,
+                    phone,
+                    whatsapp,
+                    active: accessActive.checked === true,
+                    role: accessRole.value,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                toast(`${accessRole.value === 'admin' ? 'Admin' : 'Staff'} access saved for ${matrixNo}.`);
+            } catch (error) {
+                toast(error.message || 'Unable to save access permission.', 'error');
+            } finally {
+                saveAccessBtn.disabled = false;
+                revokeAccessBtn.disabled = false;
+                resetPasswordBtn.disabled = false;
+            }
+        }
+
+        async function saveCouncilAccess() {
+            const booking = selectedBooking();
+            if (!booking) {
+                toast('Select a student first.', 'error');
+                return;
+            }
+
+            const studentKey = booking.createdByUid || booking.uid || '';
+            if (!studentKey) {
+                toast('This student record does not have a UID.', 'error');
+                return;
+            }
+
+            const isCouncil = councilAccessCheckbox?.checked === true;
+            const bookingRef = doc(db, 'bookings', booking.id);
+            const studentRef = doc(db, 'students', studentKey);
+            const userRef = doc(db, 'users', studentKey);
+
+            try {
+                saveCouncilAccessBtn.disabled = true;
+
+                await runTransaction(db, async transaction => {
+                    const currentSnap = await transaction.get(bookingRef);
+                    if (!currentSnap.exists()) {
+                        throw new Error('The booking was already removed.');
+                    }
+
+                    const profileUpdate = {
+                        isCouncil,
+                        updatedAt: serverTimestamp()
+                    };
+
+                    transaction.set(bookingRef, profileUpdate, { merge: true });
+                    transaction.set(studentRef, profileUpdate, { merge: true });
+                    transaction.set(userRef, profileUpdate, { merge: true });
+                });
+
+                allBookings = allBookings.map(item => item.id === booking.id ? { ...item, isCouncil } : item);
+                rebuildBookingIndexes(allBookings);
+                scheduleRender();
+                scheduleAvailabilitySync();
+                toast(isCouncil ? 'Student council access granted.' : 'Student council access removed.');
+            } catch (error) {
+                toast(error.message || 'Unable to update council access.', 'error');
+            } finally {
+                saveCouncilAccessBtn.disabled = false;
+            }
+        }
+
+        async function revokeAccessPermission() {
+            const matrixNo = normalizeAccessMatrix();
+            if (!matrixNo) {
+                toast('Enter a matrix number or access code.', 'error');
+                return;
+            }
+
+            const collectionName = getAccessCollection();
+
+            try {
+                saveAccessBtn.disabled = true;
+                revokeAccessBtn.disabled = true;
+                resetPasswordBtn.disabled = true;
+
+                await deleteDoc(doc(db, collectionName, matrixNo));
+                toast(`${accessRole.value === 'admin' ? 'Admin' : 'Staff'} access revoked for ${matrixNo}.`);
+            } catch (error) {
+                toast(error.message || 'Unable to revoke access.', 'error');
+            } finally {
+                saveAccessBtn.disabled = false;
+                revokeAccessBtn.disabled = false;
+                resetPasswordBtn.disabled = false;
+            }
+        }
+
+        async function sendResetEmailForSelected() {
+            const booking = selectedBooking();
+            const email = String(accessEmail.value || booking?.email || booking?.createdBy || '').trim();
+
+            if (!email) {
+                toast('Enter or select an email address first.', 'error');
+                return;
+            }
+
+            try {
+                saveAccessBtn.disabled = true;
+                revokeAccessBtn.disabled = true;
+                resetPasswordBtn.disabled = true;
+
+                await sendPasswordResetEmail(auth, email);
+                toast(`Password reset email sent to ${email}.`);
+            } catch (error) {
+                toast(error.message || 'Unable to send reset email.', 'error');
+            } finally {
+                saveAccessBtn.disabled = false;
+                revokeAccessBtn.disabled = false;
+                resetPasswordBtn.disabled = false;
+            }
+        }
+
+        function seedTargetSelectors() {
+            const rangeOptions = ROOM_RANGES.map(range => `<option value="${range.id}">${escapeHtml(range.title)} - ${escapeHtml(range.note)}</option>`).join('');
+            targetRange.innerHTML = rangeOptions;
+            updateDutyDayOptions();
+            syncDutyFormFromState();
+        }
+
+        async function loadAdminProfile(user) {
+            if (!user.emailVerified) {
+                throw new Error('Please verify the admin email before logging in.');
+            }
+
+            const userRef = doc(db, 'users', user.uid);
+            const userSnap = await getDoc(userRef);
+
+            if (!userSnap.exists()) {
+                if (String(user.email || '').toLowerCase() !== 'adminshmaas@gmail.com') {
+                    throw new Error('Admin profile not found.');
+                }
+
+                const defaultAdminProfile = {
+                    uid: user.uid,
+                    fullName: 'Admin',
+                    role: 'admin',
+                    email: user.email,
+                    emailVerified: true,
+                    matrixNo: 'ADMIN001',
+                    matrixNumber: 'ADMIN001',
+                    nickname: '',
+                    homeAddress: '',
+                    emergencyContactName: '',
+                    emergencyContactPhone: '',
+                    roomNumber: '',
+                    bedNumber: '',
+                    facultyCourse: '',
+                    profileImage: '',
+                    createdAt: new Date()
+                };
+
+                await setDoc(userRef, defaultAdminProfile);
+                await setDoc(doc(db, 'admins', user.uid), defaultAdminProfile);
+                staffProfile = defaultAdminProfile;
+            } else {
+                const profile = userSnap.data();
+                if (profile.role !== 'admin') {
+                    throw new Error('You do not have admin access.');
+                }
+
+                staffProfile = profile;
+            }
+
+            staffLabel.textContent = staffProfile.fullName ? `Signed in as ${staffProfile.fullName}` : 'Managing student beds and room transfers.';
+        }
+
+        rangeToolbar.addEventListener('click', event => {
+            const button = event.target.closest('button[data-range]');
+            if (!button) return;
+            activeRangeFilter = button.dataset.range;
+            rangeToolbar.querySelectorAll('button').forEach(btn => btn.classList.toggle('active', btn === button));
+            scheduleRender();
+        });
+
+        dutyDay.addEventListener('change', () => {
+            selectedDutyDay = dutyDay.value || getTodayDutyKey();
+            syncDutyFormFromState();
+            renderDutyRoster();
+        });
+
+        dutyGrid.addEventListener('click', event => {
+            const button = event.target.closest('button[data-duty-day]');
+            if (!button) return;
+            selectedDutyDay = button.dataset.dutyDay;
+            syncDutyFormFromState();
+            renderDutyRoster();
+        });
+
+        dutyGrid.addEventListener('dragover', event => {
+            const dayCard = event.target.closest('button[data-duty-day]');
+            if (!dayCard) return;
+            event.preventDefault();
+            dayCard.classList.add('drop-target');
+        });
+
+        dutyGrid.addEventListener('dragleave', event => {
+            const dayCard = event.target.closest('button[data-duty-day]');
+            if (dayCard) {
+                dayCard.classList.remove('drop-target');
+            }
+        });
+
+        dutyGrid.addEventListener('drop', event => {
+            const dayCard = event.target.closest('button[data-duty-day]');
+            if (!dayCard) return;
+            event.preventDefault();
+            dayCard.classList.remove('drop-target');
+            const staffKey = event.dataTransfer?.getData('text/plain') || '';
+            if (staffKey) {
+                void assignStaffToDutyDay(dayCard.dataset.dutyDay, staffKey);
+            }
+        });
+
+        staffDutyPool?.addEventListener('dragstart', event => {
+            const staffCard = event.target.closest('[data-staff-key]');
+            if (!staffCard) return;
+            event.dataTransfer.setData('text/plain', staffCard.dataset.staffKey);
+            event.dataTransfer.effectAllowed = 'copy';
+        });
+
+        staffDutyPool?.addEventListener('click', event => {
+            const staffCard = event.target.closest('[data-staff-key]');
+            if (!staffCard) return;
+            void assignStaffToDutyDay(selectedDutyDay, staffCard.dataset.staffKey);
+        });
+
+        searchInput.addEventListener('input', () => scheduleRender());
+        searchForm?.addEventListener('submit', handleAdminSearch);
+
+        targetRange.addEventListener('change', () => {
+            const booking = selectedBooking();
+            if (booking) updateRoomSelect(booking);
+        });
+
+        targetRoom.addEventListener('change', () => {
+            const booking = selectedBooking();
+            if (booking) updateBedSelect(booking);
+        });
+
+        document.addEventListener('click', event => {
+            const closeButton = event.target.closest('[data-close-modal]');
+            if (closeButton) {
+                closeModal(closeButton.closest('.modal-shell'));
+                return;
+            }
+
+            if (event.target.classList.contains('modal-shell')) {
+                closeModal(event.target);
+                return;
+            }
+
+            const studentActionsButton = event.target.closest('[data-open-student-actions]');
+            if (studentActionsButton) {
+                openStudentActions();
+                return;
+            }
+
+            const staffAccessButton = event.target.closest('[data-open-staff-access]');
+            if (staffAccessButton) {
+                openStaffAccess();
+                return;
+            }
+
+            const bedButton = event.target.closest('[data-booking-id]');
+            if (bedButton && bedButton.dataset.bookingId) {
+                selectBookingById(bedButton.dataset.bookingId);
+                return;
+            }
+
+            const approveButton = event.target.closest('[data-approve-request]');
+            if (approveButton) {
+                approveStaffRequest(approveButton.dataset.approveRequest);
+                return;
+            }
+
+            const rejectButton = event.target.closest('[data-reject-request]');
+            if (rejectButton) {
+                rejectStaffRequest(rejectButton.dataset.rejectRequest);
+                return;
+            }
+
+            const reportStatusButton = event.target.closest('[data-admin-report-status]');
+            if (reportStatusButton) {
+                void updateReportStatus(reportStatusButton.dataset.reportId, reportStatusButton.dataset.adminReportStatus);
+                return;
+            }
+
+            const marketplaceButton = event.target.closest('[data-marketplace-status]');
+            if (marketplaceButton) {
+                void updateMarketplaceStatus(marketplaceButton.dataset.marketplaceId, marketplaceButton.dataset.marketplaceStatus);
+            }
+        });
+
+        adminStatusFilters?.addEventListener('click', event => {
+            const button = event.target.closest('.filter-btn');
+            if (!button) return;
+            reportFilters.status = button.dataset.status || 'all';
+            applyReportFilterButtons(adminStatusFilters, 'status', reportFilters.status);
+            renderAdminReports();
+        });
+
+        adminPriorityFilters?.addEventListener('click', event => {
+            const button = event.target.closest('.filter-btn');
+            if (!button) return;
+            reportFilters.priority = button.dataset.priority || 'all';
+            applyReportFilterButtons(adminPriorityFilters, 'priority', reportFilters.priority);
+            renderAdminReports();
+        });
+
+        adminMarketplaceFilters?.addEventListener('click', event => {
+            const button = event.target.closest('.filter-btn');
+            if (!button) return;
+            marketplaceFilters.status = button.dataset.marketStatus || 'all';
+            adminMarketplaceFilters.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn === button);
+            });
+            renderMarketplaceListings();
+        });
+
+        openStaffAccessNav?.addEventListener('click', openStaffAccess);
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                closeAllModals();
+            }
+        });
+
+        moveBtn.addEventListener('click', refreshSelectedBooking);
+        removeBtn.addEventListener('click', removeSelectedBooking);
+        deleteAccountBtn.addEventListener('click', deleteSelectedAccount);
+        saveAccessBtn.addEventListener('click', saveAccessPermission);
+        revokeAccessBtn.addEventListener('click', revokeAccessPermission);
+        resetPasswordBtn.addEventListener('click', sendResetEmailForSelected);
+        saveCouncilAccessBtn.addEventListener('click', saveCouncilAccess);
+        saveDutyBtn.addEventListener('click', saveDutyRoster);
+        clearDutyBtn.addEventListener('click', clearDutyDay);
+
+        document.getElementById('refreshBtn').addEventListener('click', () => {
+            scheduleRender();
+            toast('Dashboard refreshed.');
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            sessionStorage.removeItem('isAdminAuthenticated');
+            sessionStorage.removeItem('userRole');
+            sessionStorage.removeItem('userEmail');
+            sessionStorage.removeItem('fullName');
+            try {
+                await signOut(auth);
+            } catch (error) {
+                console.warn('Logout warning:', error);
+            }
+            window.location.href = 'index.html';
+        });
+
+        onAuthStateChanged(auth, async user => {
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            try {
+                await loadAdminProfile(user);
+                sessionStorage.setItem('isAdminAuthenticated', 'true');
+                sessionStorage.setItem('userRole', 'admin');
+                currentUser = user;
+                seedTargetSelectors();
+                renderDutyRoster();
+                renderAll();
+            } catch (error) {
+                alert(error.message || 'Access denied.');
+                window.location.href = 'index.html';
+            }
+        });
+
+        const bookingQuery = query(collection(db, 'bookings'), orderBy('bookedAt', 'desc'));
+        onSnapshot(bookingQuery, snapshot => {
+            allBookings = snapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
+            rebuildBookingIndexes(allBookings);
+            hasLoadedBookings = true;
+            scheduleRender();
+            scheduleAvailabilitySync();
+            dataStatus.innerHTML = '<i class="fa-solid fa-circle"></i> Live';
+        }, error => {
+            console.error(error);
+            hasLoadedBookings = true;
+            scheduleRender();
+            dataStatus.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Sync issue';
+            toast('Failed to load bookings from Firestore.', 'error');
+        });
+
+        const reportQuery = query(collection(db, 'complaints'), orderBy('createdAt', 'desc'));
+        onSnapshot(reportQuery, snapshot => {
+            studentReports = snapshot.docs.map(normalizeReport);
+            renderAdminReports();
+            reportDataStatus.innerHTML = '<i class="fa-solid fa-circle-check"></i> Reports live';
+        }, error => {
+            console.error(error);
+            renderAdminReports();
+            reportDataStatus.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Report sync issue';
+            toast('Failed to load student reports.', 'error');
+        });
+
+        const marketplaceQuery = query(collection(db, 'marketplaceListings'), orderBy('createdAt', 'desc'));
+        onSnapshot(marketplaceQuery, snapshot => {
+            marketplaceListings = snapshot.docs.map(normalizeMarketplaceListing);
+            renderMarketplaceListings();
+            marketplaceDataStatus.innerHTML = '<i class="fa-solid fa-circle-check"></i> Marketplace live';
+        }, error => {
+            console.error(error);
+            renderMarketplaceListings();
+            marketplaceDataStatus.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Marketplace sync issue';
+            toast('Failed to load marketplace listings.', 'error');
+        });
+
+        const staffRequestsQuery = query(collection(db, 'staffAccessRequests'), orderBy('createdAt', 'desc'));
+        onSnapshot(staffRequestsQuery, snapshot => {
+            staffAccessRequests = snapshot.docs.map(docSnap => {
+                const data = docSnap.data() || {};
+                const createdAt = data.createdAt?.toDate ? data.createdAt.toDate() : (data.createdAt ? new Date(data.createdAt) : null);
+                return {
+                    id: docSnap.id,
+                    ...data,
+                    createdAtText: createdAt && !Number.isNaN(createdAt.getTime())
+                        ? createdAt.toLocaleString()
+                        : 'just now'
+                };
+            });
+            renderStaffRequests();
+        }, error => {
+            console.error(error);
+            renderStaffRequests();
+            toast('Failed to load staff requests.', 'error');
+        });
+
+        onSnapshot(collection(db, 'allowedStaff'), snapshot => {
+            approvedStaffRecords = snapshot.docs.map(docSnap => normalizeStaffRecord(docSnap.id, docSnap.data(), 'allowedStaff'));
+            rebuildStaffDirectory();
+        }, error => {
+            console.error(error);
+            toast('Failed to load approved staff for duty roster.', 'error');
+        });
+
+        onSnapshot(collection(db, 'staff'), snapshot => {
+            staffProfileRecords = snapshot.docs.map(docSnap => normalizeStaffRecord(docSnap.id, docSnap.data(), 'staff'));
+            rebuildStaffDirectory();
+        }, error => {
+            console.error(error);
+            toast('Failed to load staff profiles for duty roster.', 'error');
+        });
+
+        onSnapshot(DUTY_DOC_REF, snapshot => {
+            const data = snapshot.exists() ? snapshot.data() : {};
+            hostelDutyRoster = normalizeDutyRoster(data);
+            dutyRosterLoaded = true;
+            if (!selectedDutyDay || !hostelDutyRoster[selectedDutyDay]) {
+                selectedDutyDay = getTodayDutyKey();
+            }
+            updateDutyDayOptions();
+            syncDutyFormFromState();
+            renderDutyRoster();
+        }, error => {
+            console.error(error);
+            dutyRosterLoaded = true;
+            dutyStatus.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Duty sync issue';
+            renderDutyRoster();
+        });
+
+        seedTargetSelectors();
+        renderAll();
+    </script>
+</body>
+</html>
